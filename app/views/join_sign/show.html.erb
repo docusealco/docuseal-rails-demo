@@ -5,9 +5,13 @@
     <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-black text-white"><%= svg_icon('check', class: 'size-6') %></span>
     <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">You're registered, <%= @attendee.name %></h1>
     <p class="mt-2 text-base text-neutral-500">
-      Your signed documents for <span class="text-neutral-950"><%= @event.name %></span> are with <%= @event.account.name %>.
+      Your signed documents for <span class="text-neutral-950"><%= @event.name %></span> are with <%= @event.account.name %>. Keep a copy for yourself.
       See you on <%= l @event.starts_on, format: :long %>.
     </p>
+    <%= link_to join_sign_document_path(@event.slug, @attendee.docuseal_submitter_slug), target: '_blank', rel: 'noopener', class: 'mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' do %>
+      <%= svg_icon('download', class: 'size-4 shrink-0') %>
+      Download signed copy
+    <% end %>
   </div>
 <% else %>
   <%= render 'shared/join_steps', current: 'Sign' %>
@@ -16,6 +20,7 @@
   <meta name="turbo-visit-control" content="reload">
     <script src="<%= DocusealIntegration.script_url('form') %>"></script>
   <% end %>
+  <div class="border-b border-neutral-200 px-4 py-2 text-center"><%= render 'shared/embed_note', name: 'Signing form' %></div>
   <reload-on-complete class="flex flex-1 flex-col">
     <docuseal-form
       class="block flex-1"

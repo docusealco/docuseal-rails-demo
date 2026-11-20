@@ -6,9 +6,7 @@ module Attendees
 
     def call(event, attrs)
       attendee = event.attendees.new(attrs)
-      enrolled = event.attendees.find_by(email: attendee.email)
 
-      return enrolled if enrolled
       return attendee unless attendee.valid?
 
       submitter = create_submitter(event.template, attendee)

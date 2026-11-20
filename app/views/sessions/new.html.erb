@@ -1,5 +1,5 @@
 <div class="mx-auto grid max-w-4xl gap-12 md:grid-cols-2 md:gap-16">
-  <section>
+  <section class="min-w-0">
     <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Sign in</h1>
     <p class="mt-1 text-base text-neutral-500">Manage your events and the documents attendees sign.</p>
     <disable-on-submit class="block">
@@ -22,7 +22,7 @@
       New here? <%= link_to 'Create an account', new_account_path, class: 'text-neutral-950 underline underline-offset-4' %>
     </p>
   </section>
-  <section>
+  <section class="min-w-0">
     <h2 class="text-lg font-semibold tracking-tight">Demo accounts</h2>
     <p class="mt-1 text-base text-neutral-500">Each account has its own events and documents. Click one to sign in.</p>
     <disable-on-submit class="mt-4 block space-y-2">
@@ -40,3 +40,8 @@
     </disable-on-submit>
   </section>
 </div>
+<p class="mx-auto mt-12 max-w-4xl border-t border-neutral-200 pt-6 text-sm text-neutral-500">
+  Event Registrations is a demo of embedding <%= link_to 'DocuSeal', 'https://www.docuseal.com', target: '_blank', rel: 'noopener', class: 'text-neutral-950 underline underline-offset-4' %> document signing into a product with its own customers:
+  organizers prepare documents in the embedded form builder, attendees sign in the embedded signing form.
+  <%= link_to 'Read the docs', 'https://www.docuseal.com/docs', target: '_blank', rel: 'noopener', class: 'text-neutral-950 underline underline-offset-4' %>
+</p>

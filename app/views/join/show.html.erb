@@ -4,6 +4,15 @@
   <p class="text-sm font-medium text-neutral-500"><%= @event.kind_label %> &middot; <%= l @event.starts_on, format: :long %> &middot; <%= @event.account.name %></p>
   <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"><%= @event.name %></h1>
   <div class="mt-4 space-y-4 text-base/7 text-neutral-700"><%= simple_format @event.description %></div>
+  <% if @registered %>
+    <div class="mt-8 flex flex-col gap-3 rounded-xl border border-neutral-500 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <p class="text-base">
+        You registered as <span class="font-medium"><%= @registered.name %></span>.
+        <span class="text-neutral-500"><%= @registered.signed? ? 'Your documents are signed.' : 'Your documents are not signed yet.' %></span>
+      </p>
+      <%= link_to @registered.signed? ? 'View confirmation' : 'Continue to signing', join_sign_path(@event.slug, @registered.docuseal_submitter_slug), class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+    </div>
+  <% end %>
   <% if @event.enrollment_open? %>
     <%= form_with model: @attendee, url: join_path(@event.slug), method: :put, class: 'mt-8 space-y-4 rounded-xl border border-neutral-200 p-4 sm:p-6' do |f| %>
       <div>

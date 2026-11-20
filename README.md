@@ -4,7 +4,7 @@ A small multi-tenant app that shows how to embed [DocuSeal](https://www.docuseal
 own product. Organizers sign in to their account, create events and attach waivers and agreements. Attendees open
 a shared link, register and sign the documents without leaving the app.
 
-If your product has customers with their own data and people who need to sign something, the same four steps apply.
+If your product has customers with their own data and people who need to sign something, the same steps apply.
 
 ## Where DocuSeal is used
 
@@ -15,8 +15,10 @@ If your product has customers with their own data and people who need to sign so
 | An attendee registers | An end user starts onboarding | `Attendees::Enroll` | `POST /submissions` |
 | The attendee signs | The end user signs | `app/views/join_sign/show.html.erb` | `<docuseal-form>` |
 | The attendee is marked as signed | Your record is updated | `DocusealWebhooksController`, `Attendees::RefreshSigned` | `form.completed` webhook, `GET /submitters/{id}` |
+| The organizer or the attendee opens the signed PDF | Signed documents are available in your product | `Attendees.signed_document_url` | `GET /submitters/{id}` |
 
-The `lib/` actions in the table are the only code that calls the DocuSeal API. The app stores only three values from DocuSeal:
+All DocuSeal API calls are in `lib/` (the actions in the table and `Templates.fields?`, which checks that a document has
+fields before the registration link is offered); `db/seeds.rb` also calls the API to create sample documents. The app stores only three values from DocuSeal:
 `templates.docuseal_template_id`, `attendees.docuseal_submitter_id` and `attendees.docuseal_submitter_slug`.
 
 ### Keeping customers apart
@@ -31,6 +33,12 @@ The `lib/` actions in the table are the only code that calls the DocuSeal API. T
 The browser `completed` event only reloads the page. The attendee is marked as signed by the `form.completed`
 webhook, or by asking the DocuSeal API when the signing page is opened again, which keeps the demo working on
 localhost where webhooks can't reach the app.
+
+### Who is signing
+
+Attendees here have no account, so a registration is tied to the browser session that created it and an email
+can register for an event only once. In a product where signers are signed in, create the submission for the
+current user and store the submitter on their record instead.
 
 ### Matching your design
 

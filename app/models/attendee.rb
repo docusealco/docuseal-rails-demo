@@ -7,6 +7,7 @@ class Attendee < ApplicationRecord
 
   validates :name, presence: true
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, uniqueness: { scope: :event_id, message: 'is already registered for this event' }
 
   def signed? = signed_at.present?
 end
