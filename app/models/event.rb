@@ -14,5 +14,5 @@ class Event < ApplicationRecord
 
   def kind_label = KINDS[kind]
 
-  def enrollment_open? = template.present? && starts_on >= Date.current
+  def registration_open? = template.present? && starts_on >= Date.current
 end

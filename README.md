@@ -12,7 +12,7 @@ If your product has customers with their own data and people who need to sign so
 |---|---|---|---|
 | An account uploads PDFs for an event | A customer adds a contract, waiver or form | `Templates::CreateFromFiles` | `POST /templates/pdf` |
 | The account marks where to fill in and sign | The customer prepares the document | `app/views/event_fields/show.html.erb`, `Templates::GenerateBuilderToken` | `<docuseal-builder>` with a JWT |
-| An attendee registers | An end user starts onboarding | `Attendees::Enroll` | `POST /submissions` with the name pre-filled |
+| An attendee registers | An end user starts onboarding | `Attendees::Register` | `POST /submissions` with the name pre-filled |
 | The attendee signs | The end user signs | `app/views/join_sign/show.html.erb` | `<docuseal-form>` |
 | The attendee is marked as signed | Your record is updated | `DocusealWebhooksController`, `Attendees::RefreshSigned` | `form.completed` webhook, `GET /submitters/{id}` |
 | The organizer or the attendee opens the signed PDF | Signed documents are available in your product | `Attendees.signed_document_url` | `GET /submitters/{id}` |

@@ -5,12 +5,13 @@ class EventsController < ApplicationController
 
   def index
     @events = current_account.events.includes(:template).order(:starts_on)
-    @enrolled_counts = Attendee.where(event: @events).group(:event_id).count
+    @registered_counts = Attendee.where(event: @events).group(:event_id).count
     @signed_counts = Attendee.where(event: @events).where.not(signed_at: nil).group(:event_id).count
   end
 
   def show
     @attendees = @event.attendees.order(created_at: :desc)
+    @fields_added = @event.template.present? && Templates.fields?(@event.template)
   end
 
   def new

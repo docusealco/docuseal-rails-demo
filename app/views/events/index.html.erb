@@ -36,7 +36,7 @@
               <span class="md:hidden">Documents:</span> <%= event.template&.name || 'None' %>
             </td>
             <td class="block text-sm tabular-nums text-neutral-500 md:table-cell md:px-6 md:py-4 md:text-right md:text-base">
-              <span class="md:hidden">Signed:</span> <%= @signed_counts.fetch(event.id, 0) %> / <%= @enrolled_counts.fetch(event.id, 0) %>
+              <span class="md:hidden">Signed:</span> <%= @signed_counts.fetch(event.id, 0) %> / <%= @registered_counts.fetch(event.id, 0) %>
             </td>
             <td class="mt-3 block md:mt-0 md:table-cell md:px-6 md:py-4">
               <div class="flex flex-wrap gap-2 md:flex-nowrap md:justify-end">

@@ -1,8 +1,8 @@
 <%= render 'shared/event_steps', current: 'Share' %>
 <div class="mx-auto max-w-xl text-center">
-  <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl"><%= @event.name %> <%= @event.enrollment_open? ? 'is ready' : 'is closed' %></h1>
+  <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl"><%= @event.name %> <%= @event.registration_open? ? 'is ready' : 'is closed' %></h1>
   <p class="mt-1 mb-8 text-base text-neutral-500">
-    <% if @event.enrollment_open? %>
+    <% if @event.registration_open? %>
       Share the registration link. Attendees register and sign <span class="text-neutral-950"><%= @event.template.name %></span> as the final step.
     <% else %>
       The event date has passed, so the registration link no longer accepts attendees. Change the date to reopen it.

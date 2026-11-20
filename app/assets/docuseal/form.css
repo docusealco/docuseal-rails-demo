@@ -50,3 +50,24 @@
 .field-area-active-label {
   background-color: #000000;
 }
+
+.type-text-button,
+.upload-image-button,
+.clear-canvas-button,
+.set-current-date-button {
+  border-color: #0a0a0a;
+  color: #0a0a0a;
+}
+
+.type-text-button:hover,
+.upload-image-button:hover,
+.clear-canvas-button:hover,
+.set-current-date-button:hover {
+  background-color: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.steps-progress .bg-base-content {
+  background-color: #000000;
+}

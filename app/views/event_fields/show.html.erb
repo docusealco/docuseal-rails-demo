@@ -10,18 +10,17 @@
   </p>
   <div class="grid shrink-0 grid-cols-2 gap-2 sm:flex">
     <%= link_to 'Back', event_documents_path(@event), class: 'inline-flex items-center justify-center h-11 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
-    <%= link_to 'Continue', event_share_path(@event), class: 'inline-flex items-center justify-center h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+    <%= link_to 'Continue', event_share_path(@event), data: { turbo: false }, class: 'inline-flex items-center justify-center h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
   </div>
 </div>
 <docuseal-builder
   class="block min-h-0 flex-1"
   data-token="<%= @builder_token %>"
   <% if DocusealIntegration.data_host %>data-host="<%= DocusealIntegration.data_host %>"<% end %>
+  data-roles="Attendee"
   data-with-title="false"
   data-with-send-button="false"
   data-with-sign-yourself-button="false"
-  data-with-upload-button="false"
-  data-with-documents-list="false"
   data-background-color="#ffffff"
   data-custom-css="<%= DocusealIntegration.custom_css('builder') %>">
 </docuseal-builder>

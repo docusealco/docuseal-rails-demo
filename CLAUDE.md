@@ -20,7 +20,7 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
 - Controllers use REST actions only, one controller per resource (`EventDocumentsController`, `EventFieldsController`,
   `EventShareController`, `JoinController`, `JoinSignController`, `AttendeeDocumentsController`)
 - Logic lives in `lib/` named as in the main DocuSeal app: `lib/<records>/<action>.rb` modules with `module_function`
-  and a `call` method (`Templates::CreateFromFiles`, `Templates::GenerateBuilderToken`, `Attendees::Enroll`,
+  and a `call` method (`Templates::CreateFromFiles`, `Templates::GenerateBuilderToken`, `Attendees::Register`,
   `Attendees::RefreshSigned`), small helpers in `lib/<records>.rb` (`Attendees.mark_signed`)
 - DocuSeal API calls are made only from `lib/` (and `db/seeds.rb`); `lib/docuseal_integration.rb` holds hosts and embed URLs
 - JS is custom elements in `app/javascript/elements`, registered in `app/javascript/application.js`

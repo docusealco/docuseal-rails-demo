@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Attendees
-  module Enroll
+  module Register
     module_function
 
     def call(event, attrs)

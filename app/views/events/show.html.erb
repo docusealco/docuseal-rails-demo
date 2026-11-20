@@ -39,10 +39,14 @@
   <% if @event.template %>
     <div class="mt-5 border-t border-neutral-200 pt-5">
       <h2 class="mb-1.5 text-sm font-medium">Registration link</h2>
-      <% unless @event.enrollment_open? %>
-        <p class="mb-3 text-sm text-neutral-500">Registration is closed because the event date has passed.</p>
+      <% if !@fields_added %>
+        <p class="text-base text-neutral-500">Registration opens once the document has at least one field. Use Edit fields to add one.</p>
+      <% else %>
+        <% unless @event.registration_open? %>
+          <p class="mb-3 text-sm text-neutral-500">Registration is closed because the event date has passed.</p>
+        <% end %>
+        <%= render 'shared/share_link', event: @event %>
       <% end %>
-      <%= render 'shared/share_link', event: @event %>
     </div>
   <% end %>
 </section>
