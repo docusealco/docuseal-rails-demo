@@ -16,6 +16,6 @@ class Account < ApplicationRecord
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :name, presence: true
-  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email, presence: true, uniqueness: true, format: { with: /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/ }
   validates :password, length: { minimum: 6 }, allow_nil: true
 end

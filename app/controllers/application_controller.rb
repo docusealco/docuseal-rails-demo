@@ -15,6 +15,10 @@ class ApplicationController < ActionController::Base
     redirect_back_or_to new_session_path, alert: 'This page was out of date. Please try again.'
   end
 
+  rescue_from ActiveRecord::RecordNotFound do
+    render 'not_found/show', status: :not_found
+  end
+
   private
 
   def current_account

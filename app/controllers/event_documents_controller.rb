@@ -10,7 +10,9 @@ class EventDocumentsController < ApplicationController
   def update
     files = Array(params[:files]).select { |file| file.respond_to?(:read) }
 
-    if files.any?
+    if files.any? && !files.all? { |file| Templates.pdf?(file) }
+      redirect_to event_documents_path(@event), alert: 'Only PDF files can be uploaded.'
+    elsif files.any?
       @event.update!(template: Templates::CreateFromFiles.call(current_account, files, name: params[:name]))
 
       redirect_to event_fields_path(@event)

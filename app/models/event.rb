@@ -11,6 +11,8 @@ class Event < ApplicationRecord
 
   validates :name, :starts_on, presence: true
   validates :kind, inclusion: { in: KINDS.keys }
+  validates :starts_on, comparison: { greater_than_or_equal_to: -> { Date.current }, message: "can't be in the past" },
+                        if: :starts_on_changed?
 
   def kind_label = KINDS[kind]
 

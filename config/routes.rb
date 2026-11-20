@@ -25,4 +25,6 @@ Rails.application.routes.draw do
   end
 
   resources :docuseal_webhooks, only: %i[create]
+
+  match '*path', to: 'not_found#show', via: :all
 end

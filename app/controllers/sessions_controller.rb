@@ -14,7 +14,9 @@ class SessionsController < ApplicationController
 
       redirect_to root_path
     else
-      redirect_to new_session_path, alert: 'Invalid email or password.'
+      flash.now[:alert] = 'Invalid email or password.'
+
+      render :new, status: :unprocessable_content
     end
   end
 

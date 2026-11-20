@@ -1,5 +1,6 @@
 <% content_for :title, @event.name %>
 <% content_for :public, true %>
+<% content_for :brand_path, join_path(@event.slug) %>
 <%= render 'shared/join_steps', current: 'Register' %>
 <div class="mx-auto max-w-xl">
   <p class="text-sm font-medium text-neutral-500"><%= @event.kind_label %> &middot; <%= l @event.starts_on, format: :long %> &middot; <%= @event.account.name %></p>
@@ -14,11 +15,11 @@
       <%= link_to @registered.signed? ? 'View confirmation' : 'Continue to signing', join_sign_path(@event.slug, @registered.docuseal_submitter_slug), class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
     </div>
   <% end %>
-  <% if @event.registration_open? %>
+  <% if @fields_added && @event.registration_open? %>
     <%= form_with model: @attendee, url: join_path(@event.slug), method: :put, class: 'mt-8 space-y-4 rounded-xl border border-neutral-200 p-4 sm:p-6' do |f| %>
       <div>
-        <h2 class="text-lg font-semibold tracking-tight">Register</h2>
-        <p class="text-base text-neutral-500">You sign <%= @event.template.name %> in the next step.</p>
+        <h2 class="text-lg font-semibold tracking-tight"><%= @registered ? 'Register someone else' : 'Register' %></h2>
+        <p class="text-base text-neutral-500"><%= @registered ? 'Each person registers with their own email and signs' : 'You sign' %> <%= @event.template.name %> in the next step.</p>
       </div>
       <%= render 'shared/errors', record: @attendee %>
       <div>
@@ -31,10 +32,10 @@
       </div>
       <%= f.button class: 'group inline-flex w-full cursor-pointer items-center justify-center gap-2 h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
         <%= render 'shared/spinner' %>
-        Continue to signing
+        <%= @registered ? 'Register and sign' : 'Continue to signing' %>
       <% end %>
     <% end %>
   <% else %>
-    <p class="mt-8 rounded-lg border border-dashed border-neutral-300 p-5 text-center text-base text-neutral-500">Registration is closed for this event.</p>
+    <p class="mt-8 rounded-lg border border-dashed border-neutral-300 p-5 text-center text-base text-neutral-500"><%= @event.starts_on < Date.current ? 'Registration is closed for this event.' : 'Registration is not open yet. Please check back later.' %></p>
   <% end %>
 </div>
