@@ -1,4 +1,5 @@
 <% content_for :title, @event.name %>
+<% content_for :public, true %>
 <%= render 'shared/join_steps', current: 'Register' %>
 <div class="mx-auto max-w-xl">
   <p class="text-sm font-medium text-neutral-500"><%= @event.kind_label %> &middot; <%= l @event.starts_on, format: :long %> &middot; <%= @event.account.name %></p>

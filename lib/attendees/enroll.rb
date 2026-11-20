@@ -20,7 +20,7 @@ module Attendees
       submission = Docuseal.create_submission(
         template_id: template.docuseal_template_id,
         send_email: false,
-        submitters: [{ name: attendee.name, email: attendee.email }]
+        submitters: [{ name: attendee.name, email: attendee.email, values: { 'Full Name' => attendee.name } }]
       )
 
       submission['submitters'].first

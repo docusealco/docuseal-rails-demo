@@ -9,7 +9,7 @@
   </div>
   <div class="flex gap-2">
     <%= link_to 'Edit', edit_event_path(@event), class: 'inline-flex items-center justify-center h-11 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
-    <%= button_to @event, method: :delete, form: { data: { turbo_confirm: 'Delete this event and its attendees?' } }, class: 'group inline-flex cursor-pointer items-center justify-center gap-2 h-11 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
+    <%= button_to @event, method: :delete, form: { data: { turbo_confirm: 'Delete this event and its attendees? Their signed documents are archived in DocuSeal.' } }, class: 'group inline-flex cursor-pointer items-center justify-center gap-2 h-11 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
       <%= render 'shared/spinner' %>
       Delete
     <% end %>
@@ -39,6 +39,9 @@
   <% if @event.template %>
     <div class="mt-5 border-t border-neutral-200 pt-5">
       <h2 class="mb-1.5 text-sm font-medium">Registration link</h2>
+      <% unless @event.enrollment_open? %>
+        <p class="mb-3 text-sm text-neutral-500">Registration is closed because the event date has passed.</p>
+      <% end %>
       <%= render 'shared/share_link', event: @event %>
     </div>
   <% end %>
@@ -81,6 +84,13 @@
                     View
                     <%= svg_icon('external_link', class: 'size-4 shrink-0') %>
                   <% end %>
+                <% else %>
+                  <clipboard-copy data-text="<%= join_sign_url(@event.slug, attendee.docuseal_submitter_slug) %>">
+                    <button type="button" class="group -my-3 inline-flex h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap underline underline-offset-4">
+                      <span class="inline-flex items-center gap-1.5 group-data-copied:hidden"><%= svg_icon('copy', class: 'size-4 shrink-0') %>Copy signing link</span>
+                      <span class="hidden items-center gap-1.5 group-data-copied:inline-flex"><%= svg_icon('check', class: 'size-4 shrink-0') %>Copied</span>
+                    </button>
+                  </clipboard-copy>
                 <% end %>
               </td>
             </tr>

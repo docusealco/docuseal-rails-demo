@@ -1,4 +1,5 @@
 <% content_for :title, @event.name %>
+<% content_for :public, true %>
 <% if @attendee.signed? %>
   <%= render 'shared/join_steps', current: 'Done' %>
   <div class="mx-auto max-w-xl text-center">
@@ -20,7 +21,6 @@
   <meta name="turbo-visit-control" content="reload">
     <script src="<%= DocusealIntegration.script_url('form') %>"></script>
   <% end %>
-  <div class="border-b border-neutral-200 px-4 py-2 text-center"><%= render 'shared/embed_note', name: 'Signing form' %></div>
   <reload-on-complete class="flex flex-1 flex-col">
     <docuseal-form
       class="block flex-1"

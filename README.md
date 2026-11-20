@@ -12,10 +12,11 @@ If your product has customers with their own data and people who need to sign so
 |---|---|---|---|
 | An account uploads PDFs for an event | A customer adds a contract, waiver or form | `Templates::CreateFromFiles` | `POST /templates/pdf` |
 | The account marks where to fill in and sign | The customer prepares the document | `app/views/event_fields/show.html.erb`, `Templates::GenerateBuilderToken` | `<docuseal-builder>` with a JWT |
-| An attendee registers | An end user starts onboarding | `Attendees::Enroll` | `POST /submissions` |
+| An attendee registers | An end user starts onboarding | `Attendees::Enroll` | `POST /submissions` with the name pre-filled |
 | The attendee signs | The end user signs | `app/views/join_sign/show.html.erb` | `<docuseal-form>` |
 | The attendee is marked as signed | Your record is updated | `DocusealWebhooksController`, `Attendees::RefreshSigned` | `form.completed` webhook, `GET /submitters/{id}` |
 | The organizer or the attendee opens the signed PDF | Signed documents are available in your product | `Attendees.signed_document_url` | `GET /submitters/{id}` |
+| The account deletes an event | Records removed in your product are archived in DocuSeal | `Events::Archive` | `DELETE /submissions/{id}` |
 
 All DocuSeal API calls are in `lib/` (the actions in the table and `Templates.fields?`, which checks that a document has
 fields before the registration link is offered); `db/seeds.rb` also calls the API to create sample documents. The app stores only three values from DocuSeal:
@@ -40,6 +41,11 @@ Attendees here have no account, so a registration is tied to the browser session
 can register for an event only once. In a product where signers are signed in, create the submission for the
 current user and store the submitter on their record instead.
 
+### Sign-in and CSRF
+
+Signing in resets the session, which invalidates the CSRF token of a sign-in page left open in another tab.
+`SessionsController#create` skips the token check so switching accounts keeps working; every other form keeps it.
+
 ### Matching your design
 
 `app/assets/docuseal/builder.css` and `app/assets/docuseal/form.css` are passed to the embeds as `data-custom-css`.
@@ -61,8 +67,8 @@ a sample template. The sample templates use `POST /templates/html`, which requir
 
 | Variable | Description |
 |---|---|
-| `DOCUSEAL_API_KEY` | API key from the DocuSeal console |
-| `DOCUSEAL_USER_EMAIL` | Email of the DocuSeal user that owns the API key |
+| `DOCUSEAL_API_KEY` | API key from the DocuSeal console. Used for API calls and to sign the builder token (JWT, HS256) on the server |
+| `DOCUSEAL_USER_EMAIL` | Email of the DocuSeal user that owns the API key, sent as `user_email` in the builder token |
 | `DOCUSEAL_HOST` | DocuSeal domain, see below. Default: `docuseal.com` |
 | `DOCUSEAL_WEBHOOK_SECRET` | Value of the `X-Webhook-Secret` header sent with webhooks |
 | `DATABASE_URL` | PostgreSQL connection URL (required in production) |

@@ -5,6 +5,7 @@
 }
 
 .submit-form-button,
+.expand-form-button,
 .completed-form-completed-button,
 .completed-form-download-button,
 .completed-form-send-copy-button {
@@ -15,6 +16,7 @@
 }
 
 .submit-form-button:hover,
+.expand-form-button:hover,
 .completed-form-completed-button:hover,
 .completed-form-download-button:hover,
 .completed-form-send-copy-button:hover {

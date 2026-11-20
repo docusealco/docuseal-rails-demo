@@ -15,7 +15,7 @@
       <%= link_to 'Event Registrations', current_account ? root_path : request.path, class: 'inline-flex h-11 items-center text-base font-semibold tracking-tight whitespace-nowrap' %>
       <div class="hidden md:block"><%= yield :steps %></div>
       <div class="flex items-center justify-end gap-5 text-sm">
-        <% if current_account %>
+        <% if current_account && !content_for?(:public) %>
           <span class="hidden text-neutral-500 sm:inline"><%= current_account.name %></span>
           <%= button_to 'Sign out', session_path, method: :delete, form: { data: { turbo: false } }, class: 'inline-flex h-11 cursor-pointer items-center font-medium whitespace-nowrap underline-offset-4 hover:underline' %>
         <% end %>
