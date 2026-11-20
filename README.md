@@ -6,6 +6,33 @@ a shared link, register and sign the documents without leaving the app.
 
 If your product has customers with their own data and people who need to sign something, the same steps apply.
 
+This is a reference implementation, not a production service. Use it as a starting point for your own integration.
+
+## What it shows
+
+- **Embedded form builder** ([`<docuseal-builder>`](https://www.docuseal.com/docs/embedded/builder)): organizers
+  mark where attendees fill in and sign, inside the app.
+- **Embedded signing form** ([`<docuseal-form>`](https://www.docuseal.com/docs/embedded/form)): attendees sign on
+  the event's own registration page.
+- **Preview of a signed document**: the same form in preview mode shows the completed document to the organizer.
+- **Tokens signed on the server**: the builder and the preview are opened with a JWT, so the API key never
+  reaches the browser.
+- **DocuSeal API** through the [`docuseal`](https://github.com/docusealco/docuseal-ruby) gem: creating templates
+  from PDF, creating submissions with pre-filled values, fresh download links, archiving.
+- **Webhooks**: `form.viewed` and `form.completed` update the attendee status.
+- **Multi-tenancy**: every account sees only its own events, documents and attendees.
+- **Your own look**: custom CSS is passed to both embeds.
+
+## How it works
+
+1. Sign in with one of the demo accounts on the sign-in page, or create your own account.
+2. Create an event and upload one or more PDFs, or reuse a document the account already has.
+3. Mark the fields in the form builder. Changes are saved automatically.
+4. Share the registration link.
+5. An attendee opens the link, enters a name and an email, signs the document and downloads a signed copy.
+6. The event page lists the attendees with their status: awaiting signature, opened or signed. For signed
+   attendees the organizer can view the document in the app or download the PDF.
+
 ## Where DocuSeal is used
 
 | In the app | In your product | Code | DocuSeal |
@@ -16,25 +43,35 @@ If your product has customers with their own data and people who need to sign so
 | The attendee signs | The end user signs | `app/views/join_sign/show.html.erb` | `<docuseal-form>` |
 | The attendee is marked as opened, then signed | Your record is updated | `DocusealWebhooksController`, `Attendees::RefreshSigned` | `form.viewed` and `form.completed` webhooks, `GET /submitters/{id}` |
 | The organizer views a signed document in the app | A signed document is shown inside your product | `app/views/attendees/show.html.erb`, `Attendees::GeneratePreviewToken` | `<docuseal-form data-preview>` with a JWT |
-| The organizer or the attendee downloads the signed PDF | A fresh download link is requested every time | `Attendees::GetSignedDocumentUrl` | `GET /submissions/{id}/documents` |
+| The organizer or the attendee downloads the signed PDF | A fresh download link is requested every time | `Attendees::GetSignedDocumentUrl`, `app/javascript/elements/download_button.js` | `GET /submissions/{id}/documents` |
 | The account deletes an event | Records removed in your product are archived in DocuSeal | `Events::Archive` | `DELETE /submissions/{id}` |
 
-All DocuSeal API calls are in `lib/` (the actions in the table and `Templates::CheckFields`, which checks that a document has
-fields before the registration link is offered); `db/seeds.rb` also calls the API to create sample documents. The app stores only three values from DocuSeal:
-`templates.docuseal_template_id`, `attendees.docuseal_submitter_id` and `attendees.docuseal_submitter_slug`.
+All DocuSeal API calls are in `lib/`: the actions in the table and `Templates::CheckFields`, which checks that a
+document has fields before the registration link is offered. `db/seeds.rb` also calls the API to create sample
+documents and attendees.
+
+The app stores only three values from DocuSeal: `templates.docuseal_template_id`,
+`attendees.docuseal_submitter_id` and `attendees.docuseal_submitter_slug`.
 
 ### Keeping customers apart
 
 - Every query starts from the signed in account (`current_account.events`, `current_account.templates`).
 - The builder token is signed on the server only for a template the account owns, with the account email as
   `integration_email` and a one hour expiration.
+- The preview token is signed only for an attendee of the account's own event.
 - Templates of each account are created in a separate DocuSeal folder named after the account.
+
+### Sharing a document between events
+
+An account can attach the same document to several events. They then share one DocuSeal template, so editing
+fields from one event changes the document for the others; the builder page says which events are affected.
+Attendees who already registered keep the document they registered with.
 
 ### Confirming signatures
 
 The browser `completed` event only reloads the page. The attendee is marked as signed by the `form.completed`
 webhook, or by asking the DocuSeal API when the signing page is opened again, which keeps the demo working on
-localhost where webhooks can't reach the app.
+localhost where webhooks can't reach the app. The opened status comes only from the `form.viewed` webhook.
 
 ### Who is signing
 
@@ -42,16 +79,28 @@ Attendees here have no account, so a registration is tied to the browser session
 can register for an event only once. In a product where signers are signed in, create the submission for the
 current user and store the submitter on their record instead.
 
-### Sign-in and CSRF
+### Downloading signed documents
 
-Signing in resets the session, which invalidates the CSRF token of a sign-in page left open in another tab.
-`SessionsController#create` skips the token check so switching accounts keeps working; every other form keeps it.
+Links to signed files expire, so the app never stores them. The download button asks the app for a fresh link,
+fetches the file and saves it, showing a spinner while it works.
 
 ### Matching your design
 
 `app/assets/docuseal/builder.css` and `app/assets/docuseal/form.css` are passed to the embeds as `data-custom-css`.
 
-## Installation
+### Sign-in and CSRF
+
+Signing in resets the session, which invalidates the CSRF token of a sign-in page left open in another tab.
+`SessionsController#create` skips the token check so switching accounts keeps working; every other form keeps it.
+
+## Tech stack
+
+- Ruby 4.0, Rails 8.1, PostgreSQL
+- Tailwind CSS v4 with utility classes only
+- Importmap, Turbo Drive and a few custom elements; no JavaScript build step
+- [`docuseal`](https://github.com/docusealco/docuseal-ruby) gem for the API, `jwt` for the embed tokens
+
+## Getting started
 
 Requires Ruby 4.0 and PostgreSQL.
 
@@ -70,19 +119,20 @@ Pro plan or a sandbox API key.
 
 | Variable | Description |
 |---|---|
-| `DOCUSEAL_API_KEY` | API key from the DocuSeal console. Used for API calls and to sign the builder token (JWT, HS256) on the server |
+| `DOCUSEAL_API_KEY` | API key from the DocuSeal console. Used for API calls and to sign the embed tokens (JWT, HS256) on the server |
 | `DOCUSEAL_USER_EMAIL` | Email of the DocuSeal user that owns the API key, sent as `user_email` in the builder token |
 | `DOCUSEAL_HOST` | DocuSeal domain, see below. Default: `docuseal.com` |
 | `DOCUSEAL_WEBHOOK_SECRET` | Value of the `X-Webhook-Secret` header sent with webhooks |
 | `DATABASE_URL` | PostgreSQL connection URL (required in production) |
 
-| Environment | `DOCUSEAL_HOST` | Console |
+| Environment | `DOCUSEAL_HOST` | API key |
 |---|---|---|
-| Global | `docuseal.com` | https://console.docuseal.com |
-| EU | `docuseal.eu` | https://console.docuseal.eu |
+| Global | `docuseal.com` | https://console.docuseal.com/api |
+| EU | `docuseal.eu` | https://console.docuseal.eu/api |
 | On-Premises | `docuseal.yourdomain.com` | `https://docuseal.yourdomain.com/settings/api` |
 
-The API URL, the embed script URLs and the `data-host` attribute are derived from `DOCUSEAL_HOST`.
+The API URL, the embed script URLs and the `data-host` attribute are derived from `DOCUSEAL_HOST`
+(`lib/docuseal_integration.rb`).
 
 ### Webhook
 
@@ -90,8 +140,39 @@ In the DocuSeal console add a webhook for the `form.viewed` and `form.completed`
 `https://your-app.example.com/docuseal_webhooks` and a secret with the key `X-Webhook-Secret` and the value of
 `DOCUSEAL_WEBHOOK_SECRET`.
 
-Documentation: https://www.docuseal.com/docs
+To receive webhooks on your machine, expose the app with a tunnel such as `ngrok http 3000` and use the tunnel
+address in the webhook URL. Hosts ending in `ngrok-free.app`, `ngrok.app`, `ngrok.dev` and `ngrok.io` are allowed
+in development.
+
+## Project structure
+
+```
+app/
+  controllers/        One REST controller per resource
+  views/
+    event_fields/     Form builder embed
+    join_sign/        Signing form embed
+    attendees/        Signed document preview embed
+    icons/            SVG icons
+  javascript/elements Custom elements (copy, download, form submit state)
+  assets/docuseal/    CSS passed to the embeds
+lib/
+  templates/          Create from PDF, builder token, checks
+  attendees/          Register, statuses, preview token, download link, archive
+  events/             Archive
+  docuseal_integration.rb  Hosts and URLs for Global, EU and On-Premises
+db/
+  seeds.rb            Demo accounts, events and attendees
+  seeds/              Sample documents as HTML
+```
+
+## Documentation
+
+- [Embedded form builder](https://www.docuseal.com/docs/embedded/builder)
+- [Embedded signing form](https://www.docuseal.com/docs/embedded/form)
+- [API reference](https://www.docuseal.com/docs/api)
+- [All documentation](https://www.docuseal.com/docs)
 
 ## License
 
-MIT
+[MIT](LICENSE)
