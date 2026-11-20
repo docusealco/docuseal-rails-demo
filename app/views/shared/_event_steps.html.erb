@@ -1,4 +1,4 @@
-<%# locals: (current:, skipped: nil) %>
+<%# locals: (current:) %>
 <% content_for :steps do %>
-  <%= render 'shared/steps', steps: %w[Details Documents Fields Share], current: %w[Details Documents Fields Share].index(current), skipped: %>
+  <%= render 'shared/steps', steps: %w[Details Documents Fields Share], current: %w[Details Documents Fields Share].index(current) %>
 <% end %>

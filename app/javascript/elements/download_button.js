@@ -1,41 +1,38 @@
 export default class extends HTMLElement {
   connectedCallback () {
-    this.addEventListener('click', () => this.downloadFiles())
+    this.addEventListener('click', () => this.download())
   }
 
   get button () {
     return this.querySelector('button')
   }
 
-  downloadFiles () {
+  download () {
     if (this.button.disabled) return
 
     this.button.disabled = true
 
-    fetch(this.dataset.src).then(async (response) => {
-      if (response.ok) {
-        await this.downloadUrls(await response.json())
-      } else {
-        alert('Failed to download files')
-      }
+    fetch(this.dataset.src, { headers: { Accept: 'application/json' } }).then(async (response) => {
+      const { url } = await response.json()
+
+      await this.save(url)
+    }).catch(() => {
+      alert('Failed to download the file')
     }).finally(() => {
       this.button.disabled = false
     })
   }
 
-  downloadUrls (urls) {
-    return urls.reduce((promise, url) => {
-      return promise.then(() => fetch(url)).then(async (response) => {
-        const blobUrl = URL.createObjectURL(await response.blob())
-        const link = document.createElement('a')
+  async save (url) {
+    const response = await fetch(url)
+    const blobUrl = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a')
 
-        link.href = blobUrl
-        link.setAttribute('download', decodeURI(url.split('/').pop()))
+    link.href = blobUrl
+    link.setAttribute('download', decodeURI(url.split('/').pop()))
 
-        link.click()
+    link.click()
 
-        URL.revokeObjectURL(blobUrl)
-      })
-    }, Promise.resolve())
+    URL.revokeObjectURL(blobUrl)
   }
 }

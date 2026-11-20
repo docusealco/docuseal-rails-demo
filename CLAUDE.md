@@ -26,7 +26,7 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
 - DocuSeal API calls are made only from `lib/` (and `db/seeds.rb`); `lib/docuseal_integration.rb` holds hosts and embed URLs
 - JS is custom elements in `app/javascript/elements`, registered in `app/javascript/application.js`
 - Turbo is used only for Drive navigation and `turbo_confirm`: no frames, no streams, so ports work without it.
-  Sign in, sign up and sign out forms have `turbo: false`; pages with DocuSeal embeds set `turbo-visit-control: reload`
+  Forms are submitted by Turbo, which also disables the submit button while a request runs; pages with DocuSeal embeds set `turbo-visit-control: reload`
 - Views use raw Tailwind utility classes, no component classes and no `@apply`
 - Ruby style: `frozen_string_literal`, single quotes, rubocop with rubocop-rails and rubocop-performance
 

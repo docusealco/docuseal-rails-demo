@@ -12,10 +12,11 @@ class Account < ApplicationRecord
 
   has_many :events, dependent: :destroy
   has_many :templates, dependent: :destroy
+  has_many :attendees, through: :events
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :name, presence: true
-  validates :email, presence: true, uniqueness: true, format: { with: /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/ }
+  validates :email, presence: true, uniqueness: true, format: { with: EMAIL_FORMAT }
   validates :password, length: { minimum: 6 }, allow_nil: true
 end

@@ -154,7 +154,7 @@ app/
     join_sign/        Signing form embed
     attendees/        Signed document preview embed
     icons/            SVG icons
-  javascript/elements Custom elements (copy, download, form submit state)
+  javascript/elements Custom elements (copy, download, reload after signing)
   assets/docuseal/    CSS passed to the embeds
 lib/
   templates/          Create from PDF, builder token, checks

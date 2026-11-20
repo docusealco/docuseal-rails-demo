@@ -15,11 +15,11 @@
   </p>
   <% if params[:setup] %>
     <div class="grid shrink-0 grid-cols-2 gap-2 sm:flex">
-      <%= link_to 'Back', event_documents_path(@event, setup: 1), class: 'inline-flex items-center justify-center h-11 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
-      <%= link_to 'Continue', event_share_path(@event), data: { turbo: false }, class: 'inline-flex items-center justify-center h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      <%= link_to 'Back', event_documents_path(@event, setup: 1), class: 'inline-flex h-11 items-center justify-center rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      <%= link_to 'Continue', event_share_path(@event), data: { turbo: false }, class: 'inline-flex h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
     </div>
   <% else %>
-    <%= link_to 'Done', @event, class: 'shrink-0 inline-flex items-center justify-center h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+    <%= link_to 'Done', @event, class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
   <% end %>
 </div>
 <docuseal-builder

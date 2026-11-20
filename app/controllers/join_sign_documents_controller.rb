@@ -7,6 +7,6 @@ class JoinSignDocumentsController < ApplicationController
     event = Event.find_by!(slug: params[:join_slug])
     attendee = event.attendees.find_by!(docuseal_submitter_slug: params[:sign_slug])
 
-    render json: [Attendees::GetSignedDocumentUrl.call(attendee)].compact
+    render json: { url: Attendees::GetSignedDocumentUrl.call(attendee) }
   end
 end

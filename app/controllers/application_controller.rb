@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
-  allow_browser versions: :modern
-
   before_action :authenticate_account!
 
   helper_method :current_account
 
   rescue_from Docuseal::Api::Error do |e|
-    redirect_back_or_to root_path, alert: "DocuSeal request failed: #{e.message.truncate(200)}"
+    logger.error("DocuSeal request failed: #{e.message}")
+
+    redirect_back_or_to root_path, alert: 'The document service did not respond as expected. Please try again.'
   end
 
   rescue_from ActionController::InvalidAuthenticityToken do

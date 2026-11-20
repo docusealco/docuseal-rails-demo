@@ -2,7 +2,7 @@
 
 class AttendeeDocumentsController < ApplicationController
   def show
-    attendee = Attendee.joins(:event).where(events: { account_id: current_account.id }).find(params[:attendee_id])
-    render json: [Attendees::GetSignedDocumentUrl.call(attendee)].compact
+    attendee = current_account.attendees.find(params[:attendee_id])
+    render json: { url: Attendees::GetSignedDocumentUrl.call(attendee) }
   end
 end
