@@ -1,37 +1,57 @@
 # frozen_string_literal: true
 
-AGREEMENT_HTML = <<~HTML
-  <div style="font-family: sans-serif; line-height: 1.6">
-    <h1>Participation Agreement</h1>
-    <p>
-      I take part in this event voluntarily and accept the risks associated with it. I agree to follow the
-      instructions of the organizer and the code of conduct, and I allow the organizer to contact me about the event.
-    </p>
-    <p>Full name</p>
-    <text-field name="Full Name" style="width: 260px; height: 28px; display: block"></text-field>
-    <p>Date</p>
-    <date-field name="Date" style="width: 160px; height: 28px; display: block"></date-field>
-    <p>Signature</p>
-    <signature-field name="Signature" style="width: 260px; height: 80px; display: block"></signature-field>
-  </div>
-HTML
-
-EVENTS = {
-  'northside@example.com' => [
-    ['Rails Conference 2027', 'conference', 60, 'Two days of talks and workshops for Ruby on Rails developers.'],
-    ['Monthly Tech Meetup', 'meeting', 14, 'Lightning talks, pizza and networking.']
-  ],
-  'lakeshore@example.com' => [
-    ['Lakeshore 10K', 'sport', 45, 'A flat and fast 10 km course along the lake. All levels welcome.'],
-    ['Trail Half Marathon', 'sport', 90, 'A hilly 21 km course through the forest trails.']
-  ],
-  'summit@example.com' => [
-    ['Leadership Summit', 'conference', 30, 'Keynotes and round tables for team leads.'],
-    ['Partner Kickoff Meeting', 'meeting', 7, 'Yearly planning session with partners.']
-  ]
+SEEDS = {
+  'northside@example.com' => {
+    document: ['Code of Conduct and Photo Release', 'code_of_conduct.html', { 'Photo Consent' => true }],
+    events: [
+      ['Monthly Tech Meetup', 'meeting', 14, 'Lightning talks, pizza and networking.',
+       [['Priya Raman', true], ['Tomas Novak', true], ['Hannah Weiss', true], ['Diego Alvarez', true],
+        ['Chloe Bennett', false]]],
+      ['Northside Dev Conference', 'conference', 60, 'Two days of talks and workshops for web developers.', nil]
+    ]
+  },
+  'lakeshore@example.com' => {
+    document: ['Race Liability Waiver', 'race_liability_waiver.html',
+               { 'Emergency Contact Name' => 'Alex Morgan', 'Emergency Contact Phone' => '+1 555 0100' }],
+    events: [
+      ['Sunday Social Run', 'sport', 10, 'An easy 5 km loop with coffee at the finish.',
+       [['Maya Lindqvist', true], ['Owen Clarke', true], ['Sofia Marino', true]]],
+      ['Lakeshore 10K', 'sport', 45, 'A flat and fast 10 km course along the lake. All levels welcome.',
+       [['Ethan Brooks', true], ['Nadia Haddad', true], ['Lucas Meyer', true], ['Grace Okafor', true],
+        ['Ben Carter', false], ['Yuki Tanaka', false]]],
+      ['Trail Half Marathon', 'sport', 90, 'A hilly 21 km course through the forest trails.', nil]
+    ]
+  },
+  'summit@example.com' => {
+    document: ['Event Terms and Confidentiality', 'event_terms.html',
+               { 'Company' => 'Brightwater Group', 'Job Title' => 'Team Lead' }],
+    events: [
+      ['Partner Kickoff Meeting', 'meeting', 7, 'Yearly planning session with partners.',
+       [['Olivia Grant', true], ['Marcus Lee', true], ['Elena Petrova', true], ['Samir Qureshi', true]]],
+      ['Product Launch Evening', 'meeting', 21, 'An invitation-only preview of the new product line.',
+       [['Isabel Fontaine', true], ['Noah Fischer', false]]],
+      ['Leadership Summit', 'conference', 30, 'Keynotes and round tables for team leads.',
+       [['Amara Nwosu', true], ['Julian Hart', true], ['Leila Farouk', true], ['Victor Almeida', true],
+        ['Ingrid Solberg', true], ['Daniel Kim', false], ['Rosa Delgado', false]]],
+      ['Charity Golf Day', 'sport', 75, 'Eighteen holes and a dinner in support of local schools.', nil]
+    ]
+  }
 }.freeze
 
-puts 'DOCUSEAL_API_KEY is not set: demo accounts are created without templates' if Docuseal.key.blank?
+def seed_attendee(event, name, signed, document_values)
+  email = "#{name.parameterize(separator: '.')}@example.com"
+  values = { 'Full Name' => name }
+  values.merge!(document_values, 'Date' => Date.current.to_s, 'Signature' => name) if signed
+
+  submission = Docuseal.create_submission(template_id: event.template.docuseal_template_id, send_email: false,
+                                          submitters: [{ name:, email:, completed: signed, values: }])
+  submitter = submission['submitters'].first
+
+  event.attendees.create!(name:, email:, signed_at: signed ? Time.current : nil,
+                          docuseal_submitter_id: submitter['id'], docuseal_submitter_slug: submitter['slug'])
+end
+
+puts 'DOCUSEAL_API_KEY is not set: demo accounts are created without documents and attendees' if Docuseal.key.blank?
 
 Account::DEMO_ACCOUNTS.each do |attrs|
   account = Account.create_with(name: attrs[:name], password: Account::DEMO_PASSWORD)
@@ -39,16 +59,20 @@ Account::DEMO_ACCOUNTS.each do |attrs|
 
   next if account.events.any?
 
-  if Docuseal.key.present?
-    docuseal_template = Docuseal.create_template_from_html(name: 'Participation Agreement',
-                                                           folder_name: account.name,
-                                                           html: AGREEMENT_HTML)
+  seed = SEEDS.fetch(account.email)
+  document_name, file, document_values = seed[:document]
 
-    template = account.templates.create!(name: docuseal_template['name'], docuseal_template_id: docuseal_template['id'])
+  if Docuseal.key.present?
+    docuseal_template = Docuseal.create_template_from_html(name: document_name, folder_name: account.name,
+                                                           html: Rails.root.join('db/seeds', file).read)
+
+    template = account.templates.create!(name: document_name, docuseal_template_id: docuseal_template['id'])
   end
 
-  EVENTS.fetch(account.email).each_with_index do |(name, kind, days, description), index|
-    account.events.create!(name:, kind:, description:, starts_on: days.days.from_now,
-                           template: index.zero? ? template : nil)
+  seed[:events].each do |(name, kind, days, description, attendees)|
+    event = account.events.create!(name:, kind:, description:, starts_on: days.days.from_now,
+                                   template: attendees && template)
+
+    attendees.to_a.each { |(attendee, signed)| seed_attendee(event, attendee, signed, document_values) } if template
   end
 end

@@ -60,8 +60,10 @@ bin/setup --skip-server # installs gems, creates and seeds the database
 bin/dev                 # http://localhost:3000
 ```
 
-Seeding creates three demo accounts (password `password`), each with two events and, when `DOCUSEAL_API_KEY` is set,
-a sample template. The sample templates use `POST /templates/html`, which requires a Pro plan or a sandbox API key.
+Seeding creates three demo accounts (password `password`) with two, three and four events. When `DOCUSEAL_API_KEY`
+is set, each account also gets its own sample document (`db/seeds/*.html`) and attendees, some already signed
+through the API and some awaiting signature. The sample documents use `POST /templates/html`, which requires a
+Pro plan or a sandbox API key.
 
 ## Configuration
 
