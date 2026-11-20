@@ -1,0 +1,20 @@
+<%# locals: (steps:, current:, skipped: nil) %>
+<ol class="flex items-center gap-2 text-sm sm:gap-3">
+  <% steps.each_with_index do |step, index| %>
+    <% if index.positive? %>
+      <li class="h-px w-4 sm:w-8 <%= index <= current ? 'bg-black' : 'bg-neutral-300' %>"></li>
+    <% end %>
+    <li class="flex items-center gap-2 <%= 'text-neutral-500' if index > current || step == skipped %>">
+      <% if step == skipped %>
+        <span class="flex size-7 items-center justify-center rounded-full border border-neutral-500 text-xs"><%= svg_icon('minus', class: 'size-4') %></span>
+      <% elsif index < current %>
+        <span class="flex size-7 items-center justify-center rounded-full bg-black text-xs text-white"><%= svg_icon('check', class: 'size-4') %></span>
+      <% elsif index == current %>
+        <span class="flex size-7 items-center justify-center rounded-full bg-black text-xs font-medium text-white"><%= index + 1 %></span>
+      <% else %>
+        <span class="flex size-7 items-center justify-center rounded-full border border-neutral-500 text-xs"><%= index + 1 %></span>
+      <% end %>
+      <span class="<%= index == current ? 'font-medium' : 'hidden sm:inline' %>"><%= step %></span>
+    </li>
+  <% end %>
+</ol>

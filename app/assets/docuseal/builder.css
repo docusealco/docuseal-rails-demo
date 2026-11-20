@@ -1,0 +1,27 @@
+.main-container,
+.title-container {
+  background-color: #ffffff;
+}
+
+.save-button,
+.add-document-button,
+.document-control-button,
+.replace-document-button {
+  border-radius: 0.375rem;
+}
+
+.save-button {
+  background-color: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.save-button:hover {
+  background-color: #262626;
+  border-color: #262626;
+}
+
+.fields-grid-item,
+.fields-list-item {
+  border-radius: 0.375rem;
+}

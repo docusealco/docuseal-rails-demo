@@ -1,0 +1,25 @@
+<%= render 'shared/event_steps', current: 'Fields' %>
+<% content_for :full_width, true %>
+<% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+  <script src="<%= DocusealIntegration.script_url('builder') %>"></script>
+<% end %>
+<div class="flex flex-col gap-3 border-b border-neutral-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+  <p class="text-sm text-neutral-500 sm:text-base">
+    Mark where attendees fill in and sign <span class="text-neutral-950"><%= @event.template.name %></span>. Changes are saved automatically.
+  </p>
+  <div class="grid shrink-0 grid-cols-2 gap-2 sm:flex">
+    <%= link_to 'Back', event_documents_path(@event), class: 'inline-flex items-center justify-center h-11 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+    <%= link_to 'Continue', event_share_path(@event), class: 'inline-flex items-center justify-center h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+  </div>
+</div>
+<docuseal-builder
+  class="block min-h-0 flex-1"
+  data-token="<%= @builder_token %>"
+  <% if DocusealIntegration.data_host %>data-host="<%= DocusealIntegration.data_host %>"<% end %>
+  data-with-title="false"
+  data-with-send-button="false"
+  data-with-sign-yourself-button="false"
+  data-background-color="#ffffff"
+  data-custom-css="<%= DocusealIntegration.custom_css('builder') %>">
+</docuseal-builder>

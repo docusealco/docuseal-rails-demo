@@ -1,0 +1,30 @@
+<% content_for :title, @event.name %>
+<% if @attendee.signed? %>
+  <%= render 'shared/join_steps', current: 'Done' %>
+  <div class="mx-auto max-w-xl text-center">
+    <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-black text-white"><%= svg_icon('check', class: 'size-6') %></span>
+    <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">You're registered, <%= @attendee.name %></h1>
+    <p class="mt-2 text-base text-neutral-500">
+      Your signed documents for <span class="text-neutral-950"><%= @event.name %></span> are with <%= @event.account.name %>.
+      See you on <%= l @event.starts_on, format: :long %>.
+    </p>
+  </div>
+<% else %>
+  <%= render 'shared/join_steps', current: 'Sign' %>
+  <% content_for :full_width, true %>
+  <% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+    <script src="<%= DocusealIntegration.script_url('form') %>"></script>
+  <% end %>
+  <reload-on-complete class="flex flex-1 flex-col">
+    <docuseal-form
+      class="block flex-1"
+      data-src="<%= DocusealIntegration.form_url(@attendee.docuseal_submitter_slug) %>"
+      <% if DocusealIntegration.data_host %>data-host="<%= DocusealIntegration.data_host %>"<% end %>
+      data-email="<%= @attendee.email %>"
+      data-with-title="false"
+      data-send-copy-email="false"
+      data-custom-css="<%= DocusealIntegration.custom_css('form') %>">
+    </docuseal-form>
+  </reload-on-complete>
+<% end %>

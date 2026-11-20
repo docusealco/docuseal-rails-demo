@@ -1,0 +1,4 @@
+<%# locals: (current:) %>
+<% content_for :steps do %>
+  <%= render 'shared/steps', steps: %w[Register Sign Done], current: %w[Register Sign Done].index(current) %>
+<% end %>

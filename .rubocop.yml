@@ -1,0 +1,35 @@
+plugins:
+  - rubocop-performance
+  - rubocop-rails
+
+AllCops:
+  NewCops: enable
+  Exclude:
+    - db/schema.rb
+    - bin/*
+    - vendor/**/*
+  TargetRubyVersion: '4.0'
+  SuggestExtensions: false
+
+Style/Documentation:
+  Enabled: false
+
+Metrics/MethodLength:
+  Max: 30
+  Exclude:
+    - 'db/migrate/**'
+
+Metrics/AbcSize:
+  Max: 45
+
+Layout/LineLength:
+  AllowedPatterns: ['\A\s*#']
+
+Rails/I18nLocaleTexts:
+  Enabled: false
+
+Rails/StrongParametersExpect:
+  Enabled: false
+
+Rails/Output:
+  Enabled: false
