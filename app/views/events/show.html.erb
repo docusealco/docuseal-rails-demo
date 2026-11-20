@@ -71,7 +71,7 @@
         </thead>
         <tbody class="block divide-y divide-neutral-200 md:table-row-group">
           <% @attendees.each do |attendee| %>
-            <tr class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 p-4 md:table-row md:p-0">
+            <tr class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 md:table-row md:p-0">
               <td class="block font-medium md:table-cell md:px-6 md:py-4"><%= attendee.name %></td>
               <td class="col-start-1 row-start-2 block truncate text-sm text-neutral-500 md:table-cell md:px-6 md:py-4 md:text-base"><%= attendee.email %></td>
               <td class="hidden text-neutral-500 md:table-cell md:px-6 md:py-4"><%= l attendee.created_at.to_date, format: :short %></td>
@@ -84,15 +84,15 @@
               </td>
               <td class="col-start-2 row-start-2 block justify-self-end md:table-cell md:px-6 md:py-4 md:text-right">
                 <% if attendee.signed? %>
-                  <%= link_to attendee_document_path(attendee), target: '_blank', rel: 'noopener', class: '-my-3 inline-flex gap-1.5 h-11 items-center underline underline-offset-4' do %>
+                  <%= link_to attendee_document_path(attendee), target: '_blank', rel: 'noopener', class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' do %>
                     View
                     <%= svg_icon('external_link', class: 'size-4 shrink-0') %>
                   <% end %>
                 <% else %>
-                  <clipboard-copy data-text="<%= join_sign_url(@event.slug, attendee.docuseal_submitter_slug) %>">
-                    <button type="button" class="group -my-3 inline-flex h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap underline underline-offset-4">
-                      <span class="inline-flex items-center gap-1.5 group-data-copied:hidden"><%= svg_icon('copy', class: 'size-4 shrink-0') %>Copy signing link</span>
-                      <span class="hidden items-center gap-1.5 group-data-copied:inline-flex"><%= svg_icon('check', class: 'size-4 shrink-0') %>Copied</span>
+                  <clipboard-copy class="inline-block" data-text="<%= join_sign_url(@event.slug, attendee.docuseal_submitter_slug) %>">
+                    <button type="button" title="Copy the signing link for this attendee" class="group inline-grid h-10 cursor-pointer items-center justify-items-center rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9">
+                      <span class="col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:invisible"><%= svg_icon('copy', class: 'size-4 shrink-0') %>Copy link</span>
+                      <span class="invisible col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:visible"><%= svg_icon('check', class: 'size-4 shrink-0') %>Copied</span>
                     </button>
                   </clipboard-copy>
                 <% end %>
