@@ -14,11 +14,12 @@ If your product has customers with their own data and people who need to sign so
 | The account marks where to fill in and sign | The customer prepares the document | `app/views/event_fields/show.html.erb`, `Templates::GenerateBuilderToken` | `<docuseal-builder>` with a JWT |
 | An attendee registers | An end user starts onboarding | `Attendees::Register` | `POST /submissions` with the name pre-filled |
 | The attendee signs | The end user signs | `app/views/join_sign/show.html.erb` | `<docuseal-form>` |
-| The attendee is marked as signed | Your record is updated | `DocusealWebhooksController`, `Attendees::RefreshSigned` | `form.completed` webhook, `GET /submitters/{id}` |
-| The organizer or the attendee opens the signed PDF | Signed documents are available in your product | `Attendees.signed_document_url` | `GET /submitters/{id}` |
+| The attendee is marked as opened, then signed | Your record is updated | `DocusealWebhooksController`, `Attendees::RefreshSigned` | `form.viewed` and `form.completed` webhooks, `GET /submitters/{id}` |
+| The organizer views a signed document in the app | A signed document is shown inside your product | `app/views/attendees/show.html.erb`, `Attendees::GeneratePreviewToken` | `<docuseal-form data-preview>` with a JWT |
+| The organizer or the attendee downloads the signed PDF | A fresh download link is requested every time | `Attendees::GetSignedDocumentUrl` | `GET /submissions/{id}/documents` |
 | The account deletes an event | Records removed in your product are archived in DocuSeal | `Events::Archive` | `DELETE /submissions/{id}` |
 
-All DocuSeal API calls are in `lib/` (the actions in the table and `Templates.fields?`, which checks that a document has
+All DocuSeal API calls are in `lib/` (the actions in the table and `Templates::CheckFields`, which checks that a document has
 fields before the registration link is offered); `db/seeds.rb` also calls the API to create sample documents. The app stores only three values from DocuSeal:
 `templates.docuseal_template_id`, `attendees.docuseal_submitter_id` and `attendees.docuseal_submitter_slug`.
 
@@ -85,7 +86,7 @@ The API URL, the embed script URLs and the `data-host` attribute are derived fro
 
 ### Webhook
 
-In the DocuSeal console add a webhook for the `form.completed` event with the URL
+In the DocuSeal console add a webhook for the `form.viewed` and `form.completed` events with the URL
 `https://your-app.example.com/docuseal_webhooks` and a secret with the key `X-Webhook-Secret` and the value of
 `DOCUSEAL_WEBHOOK_SECRET`.
 

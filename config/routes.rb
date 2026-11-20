@@ -14,7 +14,7 @@ Rails.application.routes.draw do
     resource :share, only: %i[show], controller: 'event_share'
   end
 
-  resources :attendees, only: %i[] do
+  resources :attendees, only: %i[show] do
     resource :document, only: %i[show], controller: 'attendee_documents'
   end
 

@@ -22,7 +22,9 @@ class EventDocumentsController < ApplicationController
   private
 
   def attach_uploaded_files(files)
-    return redirect_to documents_path, alert: 'Only PDF files can be uploaded.' unless files.all? { Templates.pdf?(it) }
+    unless files.all? { Templates::CheckPdf.call(it) }
+      return redirect_to documents_path, alert: 'Only PDF files can be uploaded.'
+    end
 
     @event.update!(template: Templates::CreateFromFiles.call(current_account, files, name: params[:name]))
 

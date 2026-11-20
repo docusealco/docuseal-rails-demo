@@ -11,7 +11,7 @@ module Attendees
 
       return attendee if submitter['status'] != 'completed'
 
-      Attendees.mark_signed(attendee, submitter['completed_at'])
+      Attendees::MarkSigned.call(attendee, submitter['completed_at'])
     end
   end
 end

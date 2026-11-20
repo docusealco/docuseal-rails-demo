@@ -35,6 +35,7 @@ class CreateSchema < ActiveRecord::Migration[8.1]
       t.string :docuseal_submitter_slug, null: false, index: { unique: true }
       t.datetime :signed_at
       t.timestamps
+      t.datetime :opened_at
       t.index %i[event_id email], unique: true
     end
   end

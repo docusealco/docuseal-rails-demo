@@ -7,10 +7,13 @@ class DocusealWebhooksController < ApplicationController
   before_action :verify_secret
 
   def create
-    if params[:event_type] == 'form.completed'
-      attendee = Attendee.find_by(docuseal_submitter_id: params.dig(:data, :id))
+    attendee = Attendee.find_by(docuseal_submitter_id: params.dig(:data, :id))
 
-      Attendees.mark_signed(attendee, params.dig(:data, :completed_at)) if attendee
+    case attendee && params[:event_type]
+    when 'form.viewed'
+      Attendees::MarkOpened.call(attendee, params.dig(:data, :opened_at) || Time.current)
+    when 'form.completed'
+      Attendees::MarkSigned.call(attendee, params.dig(:data, :completed_at))
     end
 
     head :ok

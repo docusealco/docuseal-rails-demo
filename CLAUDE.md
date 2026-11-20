@@ -21,7 +21,8 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
   `EventShareController`, `JoinController`, `JoinSignController`, `AttendeeDocumentsController`)
 - Logic lives in `lib/` named as in the main DocuSeal app: `lib/<records>/<action>.rb` modules with `module_function`
   and a `call` method (`Templates::CreateFromFiles`, `Templates::GenerateBuilderToken`, `Attendees::Register`,
-  `Attendees::RefreshSigned`), small helpers in `lib/<records>.rb` (`Attendees.mark_signed`)
+  `Attendees::RefreshSigned`). Every piece of logic is its own action, including one-line checks
+  (`Templates::CheckFields`, `Attendees::MarkSigned`); there are no helper files such as `lib/attendees.rb`
 - DocuSeal API calls are made only from `lib/` (and `db/seeds.rb`); `lib/docuseal_integration.rb` holds hosts and embed URLs
 - JS is custom elements in `app/javascript/elements`, registered in `app/javascript/application.js`
 - Turbo is used only for Drive navigation and `turbo_confirm`: no frames, no streams, so ports work without it.

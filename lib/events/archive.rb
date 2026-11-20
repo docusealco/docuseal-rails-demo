@@ -5,7 +5,7 @@ module Events
     module_function
 
     def call(event)
-      event.attendees.each { |attendee| Attendees.archive_submission(attendee) }
+      event.attendees.each { |attendee| Attendees::ArchiveSubmission.call(attendee) }
 
       event.destroy!
     end

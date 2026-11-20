@@ -78,16 +78,21 @@
               <td class="col-start-2 row-start-1 block justify-self-end md:table-cell md:px-6 md:py-4">
                 <% if attendee.signed? %>
                   <span class="inline-flex items-center rounded-full bg-black px-2.5 py-1 text-xs font-medium text-white">Signed</span>
+                <% elsif attendee.opened? %>
+                  <span class="inline-flex items-center rounded-full border border-neutral-950 px-2.5 py-1 text-xs font-medium whitespace-nowrap">Opened</span>
                 <% else %>
                   <span class="inline-flex items-center rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-neutral-600">Awaiting signature</span>
                 <% end %>
               </td>
-              <td class="col-start-2 row-start-2 block justify-self-end md:table-cell md:px-6 md:py-4 md:text-right">
+              <td class="col-span-2 row-start-3 block md:table-cell md:px-6 md:py-4 md:text-right">
                 <% if attendee.signed? %>
-                  <%= link_to attendee_document_path(attendee), target: '_blank', rel: 'noopener', class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' do %>
-                    View
-                    <%= svg_icon('external_link', class: 'size-4 shrink-0') %>
-                  <% end %>
+                  <div class="flex gap-2 md:justify-end">
+                    <%= link_to attendee_path(attendee), class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' do %>
+                      <%= svg_icon('eye', class: 'size-4 shrink-0') %>
+                      View
+                    <% end %>
+                    <%= render 'shared/download_button', src: attendee_document_path(attendee), class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' %>
+                  </div>
                 <% else %>
                   <clipboard-copy class="inline-block" data-text="<%= join_sign_url(@event.slug, attendee.docuseal_submitter_slug) %>">
                     <button type="button" title="Copy the signing link for this attendee" class="group inline-grid h-10 cursor-pointer items-center justify-items-center rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9">

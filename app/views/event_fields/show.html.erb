@@ -1,6 +1,7 @@
 <%= render 'shared/event_steps', current: 'Fields' if params[:setup] %>
 <% content_for :full_width, true %>
 <% content_for :builder_gutters, true %>
+<% content_for :fixed_height, true %>
 <% content_for :head do %>
   <meta name="turbo-visit-control" content="reload">
   <script src="<%= DocusealIntegration.script_url('builder') %>"></script>

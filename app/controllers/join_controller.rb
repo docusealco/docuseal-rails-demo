@@ -31,7 +31,7 @@ class JoinController < ApplicationController
 
   def load_event
     @event = Event.find_by!(slug: params[:slug])
-    @fields_added = @event.template.present? && Templates.fields?(@event.template)
+    @fields_added = @event.template.present? && Templates::CheckFields.call(@event.template)
     @registered = @event.attendees.find_by(docuseal_submitter_slug: session.dig(:registrations, @event.id.to_s))
   end
 

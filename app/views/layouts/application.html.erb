@@ -10,7 +10,7 @@
     <%= javascript_importmap_tags %>
     <%= yield :head %>
   </head>
-  <body class="flex min-h-dvh flex-col bg-white text-neutral-950 antialiased">
+  <body class="flex flex-col bg-white text-neutral-950 antialiased <%= content_for?(:fixed_height) ? 'h-dvh overflow-hidden' : 'min-h-dvh' %>">
     <header class="shrink-0 border-b border-neutral-200">
       <div class="flex h-14 items-center justify-between gap-4 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr] <%= content_for?(:builder_gutters) ? 'px-4 min-[1601px]:px-8' : 'px-4 sm:px-6 lg:px-8' %>">
         <%= link_to content_for(:brand_path) || (current_account ? root_path : new_session_path), class: 'inline-flex h-11 items-center gap-2.5 text-base font-semibold tracking-tight whitespace-nowrap' do %>
@@ -35,7 +35,7 @@
     <% if notice || alert %>
       <p class="border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-sm font-medium sm:px-6"><%= notice || alert %></p>
     <% end %>
-    <main class="<%= content_for?(:full_width) ? 'flex flex-1 flex-col' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8' %>">
+    <main class="<%= content_for?(:full_width) ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8' %>">
       <%= yield %>
     </main>
   </body>
