@@ -10,22 +10,34 @@ class EventDocumentsController < ApplicationController
   def update
     files = Array(params[:files]).select { |file| file.respond_to?(:read) }
 
-    if files.any? && !files.all? { |file| Templates.pdf?(file) }
-      redirect_to event_documents_path(@event), alert: 'Only PDF files can be uploaded.'
-    elsif files.any?
-      @event.update!(template: Templates::CreateFromFiles.call(current_account, files, name: params[:name]))
-
-      redirect_to event_fields_path(@event)
+    if files.any?
+      attach_uploaded_files(files)
     elsif params[:template_id].present?
-      @event.update!(template: current_account.templates.find(params[:template_id]))
-
-      redirect_to event_share_path(@event)
+      attach_existing_template
     else
-      redirect_to event_documents_path(@event), alert: 'Upload a PDF or choose one of your templates.'
+      redirect_to documents_path, alert: 'Upload a PDF or choose one of your templates.'
     end
   end
 
   private
+
+  def attach_uploaded_files(files)
+    return redirect_to documents_path, alert: 'Only PDF files can be uploaded.' unless files.all? { Templates.pdf?(it) }
+
+    @event.update!(template: Templates::CreateFromFiles.call(current_account, files, name: params[:name]))
+
+    redirect_to event_fields_path(@event, setup: params[:setup])
+  end
+
+  def attach_existing_template
+    @event.update!(template: current_account.templates.find(params[:template_id]))
+
+    redirect_to params[:setup] ? event_share_path(@event) : @event
+  end
+
+  def documents_path
+    event_documents_path(@event, setup: params[:setup])
+  end
 
   def load_event
     @event = current_account.events.find(params[:event_id])

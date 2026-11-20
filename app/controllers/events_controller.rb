@@ -24,7 +24,7 @@ class EventsController < ApplicationController
     @event = current_account.events.new(event_params)
 
     if @event.save
-      redirect_to event_documents_path(@event)
+      redirect_to event_documents_path(@event, setup: 1)
     else
       render :new, status: :unprocessable_content
     end

@@ -11,20 +11,22 @@
     <%= yield :head %>
   </head>
   <body class="flex min-h-dvh flex-col bg-white text-neutral-950 antialiased">
-    <header class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-neutral-200 px-4 sm:px-6 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr] lg:px-8">
-      <%= link_to content_for(:brand_path) || (current_account ? root_path : new_session_path), class: 'inline-flex h-11 items-center gap-2.5 text-base font-semibold tracking-tight whitespace-nowrap' do %>
-        <img src="/icon.svg?v=2" alt="" class="size-7">
-        Event Registrations
-      <% end %>
-      <div class="hidden md:block"><%= yield :steps %></div>
-      <div class="flex items-center justify-end gap-5 text-sm">
-        <% if current_account && !content_for?(:public) %>
-          <span class="hidden text-neutral-500 sm:inline"><%= current_account.name %></span>
-          <%= button_to session_path, method: :delete, form: { data: { turbo: false } }, class: 'inline-flex h-11 cursor-pointer items-center gap-1.5 font-medium whitespace-nowrap underline-offset-4 hover:underline' do %>
-            <%= svg_icon('logout', class: 'size-4 shrink-0') %>
-            Sign out
-          <% end %>
+    <header class="shrink-0 border-b border-neutral-200">
+      <div class="flex h-14 items-center justify-between gap-4 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr] <%= content_for?(:builder_gutters) ? 'px-4 min-[1601px]:px-8' : 'px-4 sm:px-6 lg:px-8' %>">
+        <%= link_to content_for(:brand_path) || (current_account ? root_path : new_session_path), class: 'inline-flex h-11 items-center gap-2.5 text-base font-semibold tracking-tight whitespace-nowrap' do %>
+          <img src="/icon.svg?v=2" alt="" class="size-7">
+          Event Registrations
         <% end %>
+        <div class="hidden md:block"><%= yield :steps %></div>
+        <div class="flex items-center justify-end gap-5 text-sm">
+          <% if current_account && !content_for?(:public) %>
+            <span class="hidden text-neutral-500 sm:inline"><%= current_account.name %></span>
+            <%= button_to session_path, method: :delete, form: { data: { turbo: false } }, class: 'inline-flex h-11 cursor-pointer items-center gap-1.5 font-medium whitespace-nowrap underline-offset-4 hover:underline' do %>
+              <%= svg_icon('logout', class: 'size-4 shrink-0') %>
+              Sign out
+            <% end %>
+          <% end %>
+        </div>
       </div>
     </header>
     <% if content_for?(:steps) %>

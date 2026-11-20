@@ -32,7 +32,7 @@
         <% end %>
         <%= link_to 'Replace', event_documents_path(@event), class: 'inline-flex items-center justify-center h-11 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
       <% else %>
-        <%= link_to 'Add documents', event_documents_path(@event), class: 'inline-flex items-center justify-center h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+        <%= link_to 'Add documents', event_documents_path(@event, setup: 1), class: 'inline-flex items-center justify-center h-11 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
       <% end %>
     </div>
   </div>
