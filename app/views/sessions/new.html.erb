@@ -36,6 +36,12 @@
         <% end %>
       <% end %>
     </div>
+    <% demo_event = Event.joins(:account).where(accounts: { email: Account::DEMO_ACCOUNTS.pluck(:email) }).where.not(template_id: nil).where(starts_on: Date.current..).order(:starts_on).first %>
+    <% if demo_event %>
+      <p class="mt-4 text-base text-neutral-500">
+        Or <%= link_to 'try signing a document', join_path(demo_event.slug), class: 'text-neutral-950 underline underline-offset-4' %> as an attendee.
+      </p>
+    <% end %>
   </section>
 </div>
 <p class="mx-auto mt-12 max-w-4xl border-t border-neutral-200 pt-6 text-sm text-neutral-500">
