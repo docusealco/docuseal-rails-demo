@@ -3,6 +3,6 @@
 class AttendeeDocumentsController < ApplicationController
   def show
     attendee = current_account.attendees.find(params[:attendee_id])
-    render json: { url: Attendees::GetSignedDocumentUrl.call(attendee) }
+    render json: { url: GetSignedDocumentUrl.call(attendee) }
   end
 end

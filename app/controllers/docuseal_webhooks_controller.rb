@@ -11,9 +11,9 @@ class DocusealWebhooksController < ApplicationController
 
     case attendee && params[:event_type]
     when 'form.viewed'
-      Attendees::MarkOpened.call(attendee, params.dig(:data, :opened_at) || Time.current)
+      attendee.update!(opened_at: params.dig(:data, :opened_at) || Time.current) unless attendee.opened?
     when 'form.completed'
-      Attendees::MarkSigned.call(attendee, params.dig(:data, :completed_at))
+      attendee.update!(signed_at: params.dig(:data, :completed_at)) unless attendee.signed?
     end
 
     head :ok

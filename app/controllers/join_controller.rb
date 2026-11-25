@@ -11,7 +11,7 @@ class JoinController < ApplicationController
   def update
     return redirect_to join_path(@event.slug) unless @event.registration_open?
 
-    @attendee = Attendees::Register.call(@event, attendee_params)
+    @attendee = RegisterAttendee.call(@event, attendee_params)
 
     if @attendee.persisted?
       (session[:registrations] ||= {})[@event.id.to_s] = @attendee.docuseal_submitter_slug

@@ -5,6 +5,6 @@ class JoinSignController < ApplicationController
 
   def show
     @event = Event.find_by!(slug: params[:join_slug])
-    @attendee = Attendees::RefreshSigned.call(@event.attendees.find_by!(docuseal_submitter_slug: params[:slug]))
+    @attendee = @event.attendees.find_by!(docuseal_submitter_slug: params[:slug])
   end
 end

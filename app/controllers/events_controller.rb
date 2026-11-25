@@ -38,7 +38,7 @@ class EventsController < ApplicationController
   end
 
   def destroy
-    Events::Archive.call(@event)
+    ArchiveEvent.call(@event)
 
     redirect_to events_path, notice: 'Event deleted.'
   end

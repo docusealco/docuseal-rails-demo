@@ -39,18 +39,18 @@ This is a reference implementation, not a production service. Use it as a starti
 
 ## Where DocuSeal is used
 
-| In the app | In your product | Code | DocuSeal |
-|---|---|---|---|
-| An account uploads PDFs for an event | A customer adds a contract, waiver or form | `Templates::CreateFromFiles` | `POST /templates/pdf` |
-| The account marks where to fill in and sign | The customer prepares the document | `app/views/event_fields/show.html.erb`, `Templates::GenerateBuilderToken` | `<docuseal-builder>` with a JWT |
-| An attendee registers | An end user starts onboarding | `Attendees::Register` | `POST /submissions` with the name pre-filled |
-| The attendee signs | The end user signs | `app/views/join_sign/show.html.erb` | `<docuseal-form>` |
-| The attendee is marked as opened, then signed | Your record is updated | `DocusealWebhooksController`, `Attendees::RefreshSigned` | `form.viewed` and `form.completed` webhooks, `GET /submitters/{id}` |
-| The organizer views a signed document in the app | A signed document is shown inside your product | `app/views/attendees/show.html.erb`, `Attendees::GeneratePreviewToken` | `<docuseal-form data-preview>` with a JWT |
-| The organizer or the attendee downloads the signed PDF | A fresh download link is requested every time | `Attendees::GetSignedDocumentUrl`, `app/javascript/elements/download_button.js` | `GET /submissions/{id}/documents` |
-| The account deletes an event | Records removed in your product are archived in DocuSeal | `Events::Archive` | `DELETE /submissions/{id}` |
+| Step | DocuSeal | Code |
+|---|---|---|
+| Upload PDFs for an event | `POST /templates/pdf` | [`create_template_from_files.rb`](lib/create_template_from_files.rb) |
+| Add fields to the document | `<docuseal-builder>` with a JWT | [`event_fields/show.html.erb`](app/views/event_fields/show.html.erb)<br>[`generate_builder_token.rb`](lib/generate_builder_token.rb) |
+| Register an attendee | `POST /submissions` with the name pre-filled | [`register_attendee.rb`](lib/register_attendee.rb) |
+| Sign the document | `<docuseal-form>` | [`join_sign/show.html.erb`](app/views/join_sign/show.html.erb) |
+| Track opened and signed | `form.viewed` and `form.completed` webhooks | [`docuseal_webhooks_controller.rb`](app/controllers/docuseal_webhooks_controller.rb) |
+| Preview a signed document | `<docuseal-form data-preview>` with a JWT | [`attendees/show.html.erb`](app/views/attendees/show.html.erb)<br>[`generate_preview_token.rb`](lib/generate_preview_token.rb) |
+| Download the signed PDF | `GET /submissions/{id}/documents` | [`get_signed_document_url.rb`](lib/get_signed_document_url.rb)<br>[`download_button.js`](app/javascript/elements/download_button.js) |
+| Delete an event | `DELETE /submissions/{id}` | [`archive_event.rb`](lib/archive_event.rb) |
 
-All DocuSeal API calls are in `lib/`: the actions in the table. `db/seeds.rb` also calls the API to create sample
+All DocuSeal API calls are in `lib/`. `db/seeds.rb` also calls the API to create sample
 documents and attendees.
 
 DocuSeal does not create a submission for a document without fields. The builder page listens to the `load` and
@@ -76,9 +76,9 @@ Attendees who already registered keep the document they registered with.
 
 ### Confirming signatures
 
-The browser `completed` event only reloads the page. The attendee is marked as signed by the `form.completed`
-webhook, or by asking the DocuSeal API when the signing page is opened again, which keeps the demo working on
-localhost where webhooks can't reach the app. The opened status comes only from the `form.viewed` webhook.
+Webhooks are the source of truth for the attendee status: `form.viewed` marks an attendee as opened and
+`form.completed` as signed. The browser `completed` event only takes the attendee to the confirmation; it never
+changes the record, because a browser event can be faked.
 
 ### Who is signing
 
@@ -117,6 +117,9 @@ bin/setup --skip-server # installs gems, creates and seeds the database
 bin/dev                 # http://localhost:3000
 ```
 
+The app needs the [webhook](#webhook) to work correctly: without it attendees are never marked as opened or
+signed. On your machine that means running a tunnel.
+
 Seeding creates three demo accounts (password `password`) with two, three and four events. When `DOCUSEAL_API_KEY`
 is set, each account also gets its own sample document (`db/seeds/*.html`) and attendees, some already signed
 through the API and some awaiting signature. The sample documents use `POST /templates/html`, which requires a
@@ -143,6 +146,8 @@ The API URL, the embed script URLs and the `data-host` attribute are derived fro
 
 ### Webhook
 
+The webhook is required: it is the only way the app learns that an attendee opened or signed a document.
+
 In the DocuSeal console add a webhook for the `form.viewed` and `form.completed` events with the URL
 `https://your-app.example.com/docuseal_webhooks` and a secret with the key `X-Webhook-Secret` and the value of
 `DOCUSEAL_WEBHOOK_SECRET`.
@@ -161,12 +166,15 @@ app/
     join_sign/        Signing form embed
     attendees/        Signed document preview embed
     icons/            SVG icons
-  javascript/elements Custom elements (copy, download, required fields, reload after signing)
+  javascript/elements Custom elements (copy, download, required fields, redirect after signing)
   assets/docuseal/    CSS passed to the embeds
 lib/
-  templates/          Create from PDF, builder token, PDF check
-  attendees/          Register, statuses, preview token, download link, archive
-  events/             Archive
+  create_template_from_files.rb  Template from uploaded PDFs
+  generate_builder_token.rb      JWT for the form builder
+  register_attendee.rb           Submission for a new attendee
+  generate_preview_token.rb      JWT for the signed document preview
+  get_signed_document_url.rb     Fresh link to the signed PDF
+  archive_event.rb               Archive submissions of a deleted event
   docuseal_integration.rb  Hosts and URLs for Global, EU and On-Premises
 db/
   seeds.rb            Demo accounts, events and attendees

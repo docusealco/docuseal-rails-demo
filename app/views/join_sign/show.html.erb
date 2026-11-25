@@ -1,7 +1,7 @@
 <% content_for :title, @event.name %>
 <% content_for :public, true %>
 <% content_for :brand_path, join_path(@event.slug) %>
-<% if @attendee.signed? %>
+<% if @attendee.signed? || params[:completed] %>
   <%= render 'shared/join_steps', current: 'Done' %>
   <div class="mx-auto max-w-xl text-center">
     <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-black text-white"><%= svg_icon('check', class: 'size-6') %></span>
@@ -22,7 +22,7 @@
   <p class="border-b border-neutral-200 px-4 py-2 text-center text-sm text-neutral-500">
     <span class="font-medium text-neutral-950"><%= @event.name %></span> &middot; Signing as <%= @attendee.name %>
   </p>
-  <reload-on-complete class="flex flex-1 flex-col">
+  <redirect-on-complete class="flex flex-1 flex-col" data-href="<%= join_sign_path(@event.slug, @attendee.docuseal_submitter_slug, completed: 1) %>">
     <docuseal-form
       class="block flex-1"
       data-src="<%= DocusealIntegration.form_url(@attendee.docuseal_submitter_slug) %>"
@@ -32,5 +32,5 @@
       data-send-copy-email="false"
       data-custom-css="<%= DocusealIntegration.custom_css('form') %>">
     </docuseal-form>
-  </reload-on-complete>
+  </redirect-on-complete>
 <% end %>

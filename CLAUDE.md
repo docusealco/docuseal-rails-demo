@@ -19,10 +19,10 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
 - Every controller scopes records through `current_account`
 - Controllers use REST actions only, one controller per resource (`EventDocumentsController`, `EventFieldsController`,
   `EventShareController`, `JoinController`, `JoinSignController`, `AttendeeDocumentsController`)
-- Logic lives in `lib/` named as in the main DocuSeal app: `lib/<records>/<action>.rb` modules with `module_function`
-  and a `call` method (`Templates::CreateFromFiles`, `Templates::GenerateBuilderToken`, `Attendees::Register`,
-  `Attendees::RefreshSigned`). Every piece of logic is its own action, including one-line checks
-  (`Templates::CheckPdf`, `Attendees::MarkSigned`); there are no helper files such as `lib/attendees.rb`
+- Logic lives in `lib/` as single-level modules named verb first, `lib/<action>_<record>.rb`, with `module_function`
+  and a `call` method (`CreateTemplateFromFiles`, `GenerateBuilderToken`, `RegisterAttendee`, `GetSignedDocumentUrl`,
+  `ArchiveEvent`). There are no subdirectories and no helper files such as `lib/attendees.rb`. One-line logic that is
+  used once stays inline in its caller
 - DocuSeal API calls are made only from `lib/` (and `db/seeds.rb`); `lib/docuseal_integration.rb` holds hosts and embed URLs
 - JS is custom elements in `app/javascript/elements`, registered in `app/javascript/application.js`
 - Turbo is used only for Drive navigation and `turbo_confirm`: no frames, no streams, so ports work without it.
@@ -36,4 +36,5 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
   `events#new` → `event_documents#show` → `event_fields#show` (after an upload) → `event_share#show`
 - Public: `/join/:slug` (`join#show`, `join#update`) → `/join/:slug/sign/:submitter_slug` (`join_sign#show`),
   which renders the signing form or the confirmation
-- An attendee is marked as signed by `DocusealWebhooksController` or `Attendees::RefreshSigned`, never by the browser event
+- An attendee is marked as signed only by `DocusealWebhooksController`. The browser `completed` event only opens the
+  confirmation (`?completed=1`), it never changes the record

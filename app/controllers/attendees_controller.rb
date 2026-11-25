@@ -6,6 +6,6 @@ class AttendeesController < ApplicationController
 
     return redirect_to @attendee.event, alert: 'The document is not signed yet.' unless @attendee.signed?
 
-    @preview_token = Attendees::GeneratePreviewToken.call(@attendee)
+    @preview_token = GeneratePreviewToken.call(@attendee)
   end
 end
