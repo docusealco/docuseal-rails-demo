@@ -8,9 +8,9 @@ If your product has customers with their own data and people who need to sign so
 
 This is a reference implementation, not a production service. Use it as a starting point for your own integration.
 
-| Form builder inside the app | Signing on the registration page | Attendees and their status |
-|---|---|---|
-| ![Embedded form builder](docs/screenshots/builder.png) | ![Embedded signing form](docs/screenshots/signing.png) | ![Attendees list](docs/screenshots/attendees.png) |
+| Form builder inside the app | Signing on the registration page |
+|---|---|
+| ![Embedded form builder](docs/screenshots/builder.png) | ![Embedded signing form](docs/screenshots/signing.png) |
 
 ## What it shows
 
@@ -50,9 +50,12 @@ This is a reference implementation, not a production service. Use it as a starti
 | The organizer or the attendee downloads the signed PDF | A fresh download link is requested every time | `Attendees::GetSignedDocumentUrl`, `app/javascript/elements/download_button.js` | `GET /submissions/{id}/documents` |
 | The account deletes an event | Records removed in your product are archived in DocuSeal | `Events::Archive` | `DELETE /submissions/{id}` |
 
-All DocuSeal API calls are in `lib/`: the actions in the table and `Templates::CheckFields`, which checks that a
-document has fields before the registration link is offered. `db/seeds.rb` also calls the API to create sample
+All DocuSeal API calls are in `lib/`: the actions in the table. `db/seeds.rb` also calls the API to create sample
 documents and attendees.
+
+DocuSeal does not create a submission for a document without fields. The builder page listens to the `load` and
+`change` events of `<docuseal-builder>` and keeps the Continue and Done buttons disabled until the document has a field
+(`app/javascript/elements/fields_required.js`).
 
 The app stores only four values from DocuSeal: `templates.docuseal_template_id`,
 `attendees.docuseal_submission_id`, `attendees.docuseal_submitter_id` and `attendees.docuseal_submitter_slug`.
@@ -158,10 +161,10 @@ app/
     join_sign/        Signing form embed
     attendees/        Signed document preview embed
     icons/            SVG icons
-  javascript/elements Custom elements (copy, download, reload after signing)
+  javascript/elements Custom elements (copy, download, required fields, reload after signing)
   assets/docuseal/    CSS passed to the embeds
 lib/
-  templates/          Create from PDF, builder token, checks
+  templates/          Create from PDF, builder token, PDF check
   attendees/          Register, statuses, preview token, download link, archive
   events/             Archive
   docuseal_integration.rb  Hosts and URLs for Global, EU and On-Premises

@@ -9,7 +9,7 @@ class JoinController < ApplicationController
   end
 
   def update
-    return redirect_to join_path(@event.slug) unless @fields_added && @event.registration_open?
+    return redirect_to join_path(@event.slug) unless @event.registration_open?
 
     @attendee = Attendees::Register.call(@event, attendee_params)
 
@@ -31,7 +31,6 @@ class JoinController < ApplicationController
 
   def load_event
     @event = Event.find_by!(slug: params[:slug])
-    @fields_added = Templates::CheckFields.call(@event.template)
     @registered = @event.attendees.find_by(docuseal_submitter_slug: session.dig(:registrations, @event.id.to_s))
   end
 

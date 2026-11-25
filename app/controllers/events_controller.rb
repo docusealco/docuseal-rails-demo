@@ -11,7 +11,6 @@ class EventsController < ApplicationController
 
   def show
     @attendees = @event.attendees.order(created_at: :desc)
-    @fields_added = Templates::CheckFields.call(@event.template)
   end
 
   def new

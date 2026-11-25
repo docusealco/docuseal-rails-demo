@@ -15,7 +15,7 @@
       <%= link_to @registered.signed? ? 'View confirmation' : 'Continue to signing', join_sign_path(@event.slug, @registered.docuseal_submitter_slug), class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
     </div>
   <% end %>
-  <% if @fields_added && @event.registration_open? %>
+  <% if @event.registration_open? %>
     <%= form_with model: @attendee, url: join_path(@event.slug), method: :put, class: 'mt-8 space-y-4 rounded-xl border border-neutral-200 p-4 sm:p-6' do |f| %>
       <div>
         <h2 class="text-lg font-semibold tracking-tight"><%= @registered ? 'Register someone else' : 'Register' %></h2>
