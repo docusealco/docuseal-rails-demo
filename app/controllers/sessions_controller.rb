@@ -2,9 +2,10 @@
 
 class SessionsController < ApplicationController
   skip_before_action :authenticate_account!, only: %i[new create]
-  skip_forgery_protection only: :create
 
-  def new; end
+  def new
+    redirect_to root_path if current_account
+  end
 
   def create
     account = Account.authenticate_by(email: params[:email].to_s, password: params[:password].to_s)
