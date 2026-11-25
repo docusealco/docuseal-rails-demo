@@ -48,7 +48,8 @@ def seed_attendee(event, name, signed, document_values)
   submitter = submission['submitters'].first
 
   event.attendees.create!(name:, email:, signed_at: signed ? Time.current : nil,
-                          docuseal_submitter_id: submitter['id'], docuseal_submitter_slug: submitter['slug'])
+                          docuseal_submission_id: submission['id'], docuseal_submitter_id: submitter['id'],
+                          docuseal_submitter_slug: submitter['slug'])
 end
 
 puts 'DOCUSEAL_API_KEY is not set: demo accounts are created without documents and attendees' if Docuseal.key.blank?

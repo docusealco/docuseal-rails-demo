@@ -5,6 +5,8 @@ module DocusealIntegration
 
   module_function
 
+  def configured? = ENV['DOCUSEAL_API_KEY'].present? && ENV['DOCUSEAL_USER_EMAIL'].present?
+
   def host = ENV.fetch('DOCUSEAL_HOST', 'docuseal.com')
 
   def cloud? = CLOUD_HOSTS.include?(host)

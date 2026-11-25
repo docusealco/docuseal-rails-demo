@@ -8,6 +8,10 @@ If your product has customers with their own data and people who need to sign so
 
 This is a reference implementation, not a production service. Use it as a starting point for your own integration.
 
+| Form builder inside the app | Signing on the registration page | Attendees and their status |
+|---|---|---|
+| ![Embedded form builder](docs/screenshots/builder.png) | ![Embedded signing form](docs/screenshots/signing.png) | ![Attendees list](docs/screenshots/attendees.png) |
+
 ## What it shows
 
 - **Embedded form builder** ([`<docuseal-builder>`](https://www.docuseal.com/docs/embedded/builder)): organizers
@@ -50,8 +54,8 @@ All DocuSeal API calls are in `lib/`: the actions in the table and `Templates::C
 document has fields before the registration link is offered. `db/seeds.rb` also calls the API to create sample
 documents and attendees.
 
-The app stores only three values from DocuSeal: `templates.docuseal_template_id`,
-`attendees.docuseal_submitter_id` and `attendees.docuseal_submitter_slug`.
+The app stores only four values from DocuSeal: `templates.docuseal_template_id`,
+`attendees.docuseal_submission_id`, `attendees.docuseal_submitter_id` and `attendees.docuseal_submitter_slug`.
 
 ### Keeping customers apart
 
@@ -91,7 +95,7 @@ fetches the file and saves it, showing a spinner while it works.
 ### Sign-in and CSRF
 
 Signing in resets the session, which invalidates the CSRF token of a sign-in page left open in another tab.
-`SessionsController#create` skips the token check so switching accounts keeps working; every other form keeps it.
+Submitting that page asks to try again. A signed in account that opens the sign-in page is redirected to its events.
 
 ## Tech stack
 

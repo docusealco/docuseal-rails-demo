@@ -32,6 +32,11 @@
     <% if content_for?(:steps) %>
       <div class="flex justify-center border-b border-neutral-200 px-4 py-3 md:hidden"><%= yield :steps %></div>
     <% end %>
+    <% unless DocusealIntegration.configured? || content_for?(:public) %>
+      <p class="border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-sm sm:px-6">
+        DocuSeal is not connected, so documents and signing are unavailable. Set <span class="font-mono">DOCUSEAL_API_KEY</span> and <span class="font-mono">DOCUSEAL_USER_EMAIL</span> in <span class="font-mono">.env</span> and restart the server.
+      </p>
+    <% end %>
     <% if notice || alert %>
       <p class="border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-sm font-medium sm:px-6"><%= notice || alert %></p>
     <% end %>

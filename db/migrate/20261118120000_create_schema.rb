@@ -31,6 +31,7 @@ class CreateSchema < ActiveRecord::Migration[8.1]
       t.references :event, null: false, foreign_key: true
       t.string :name, null: false
       t.string :email, null: false
+      t.integer :docuseal_submission_id, null: false
       t.integer :docuseal_submitter_id, null: false, index: { unique: true }
       t.string :docuseal_submitter_slug, null: false, index: { unique: true }
       t.datetime :signed_at
