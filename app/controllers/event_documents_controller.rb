@@ -22,10 +22,6 @@ class EventDocumentsController < ApplicationController
   private
 
   def attach_uploaded_files(files)
-    unless files.all? { File.binread(it.path, 5) == '%PDF-' }
-      return redirect_to documents_path, alert: 'Only PDF files can be uploaded.'
-    end
-
     @event.update!(template: CreateTemplateFromFiles.call(current_account, files, name: params[:name]))
 
     redirect_to event_fields_path(@event, setup: params[:setup])

@@ -74,6 +74,7 @@
               <td class="col-start-2 row-start-1 block justify-self-end md:table-cell md:px-6 md:py-4">
                 <% if attendee.signed? %>
                   <span class="inline-flex items-center rounded-full bg-black px-2.5 py-1 text-xs font-medium text-white">Signed</span>
+                  <span class="ml-1.5 hidden text-sm whitespace-nowrap text-neutral-500 lg:inline"><%= attendee.signed_at.strftime('%b %-d, %-l:%M %p') %></span>
                 <% elsif attendee.opened? %>
                   <span class="inline-flex items-center rounded-full border border-neutral-950 px-2.5 py-1 text-xs font-medium whitespace-nowrap">Opened</span>
                 <% else %>
