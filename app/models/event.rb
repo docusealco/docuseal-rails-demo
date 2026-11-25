@@ -14,7 +14,11 @@ class Event < ApplicationRecord
   validates :starts_on, comparison: { greater_than_or_equal_to: -> { Date.current }, message: "can't be in the past" },
                         if: :starts_on_changed?
 
-  def kind_label = KINDS[kind]
+  def kind_label
+    KINDS[kind]
+  end
 
-  def registration_open? = template.present? && starts_on >= Date.current
+  def registration_open?
+    template.present? && starts_on >= Date.current
+  end
 end

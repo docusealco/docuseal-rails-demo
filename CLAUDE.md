@@ -28,7 +28,8 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
 - Turbo is used only for Drive navigation and `turbo_confirm`: no frames, no streams, so ports work without it.
   Forms are submitted by Turbo, which also disables the submit button while a request runs; pages with DocuSeal embeds set `turbo-visit-control: reload`
 - Views use raw Tailwind utility classes, no component classes and no `@apply`
-- Ruby style: `frozen_string_literal`, single quotes, rubocop with rubocop-rails and rubocop-performance
+- Ruby style: `frozen_string_literal`, single quotes, rubocop with rubocop-rails and rubocop-performance.
+  Methods are written as `def ... end`, never as endless `def name = value`
 
 ## Flows
 
