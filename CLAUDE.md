@@ -18,7 +18,7 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
 - `Account` has many `Event` and `Template`; `Event` belongs to a `Template` and has many `Attendee`
 - Every controller scopes records through `current_account`
 - Controllers use REST actions only, one controller per resource (`EventDocumentsController`, `EventFieldsController`,
-  `EventShareController`, `JoinController`, `JoinSignController`, `AttendeeDocumentsController`)
+  `EventShareController`, `JoinController`, `SignController`, `AttendeeDocumentsController`)
 - Logic lives in `lib/` as single-level modules named verb first, `lib/<action>_<record>.rb`, with `module_function`
   and a `call` method (`CreateTemplateFromFiles`, `GenerateBuilderToken`, `RegisterAttendee`, `GetSignedDocumentUrl`,
   `ArchiveEvent`). There are no subdirectories and no helper files such as `lib/attendees.rb`. One-line logic that is
@@ -34,7 +34,7 @@ that is ported to Laravel, Next.js, Express and Django, so keep it plain and kee
 
 - Event wizard, steps shown in the app header through `content_for :steps`:
   `events#new` → `event_documents#show` → `event_fields#show` (after an upload) → `event_share#show`
-- Public: `/join/:slug` (`join#show`, `join#update`) → `/join/:slug/sign/:submitter_slug` (`join_sign#show`),
+- Public: `/join/:slug` (`join#show`, `join#update`) → `/sign/:slug` (`sign#show`, the attendee's own slug),
   which renders the signing form or the confirmation
 - An attendee is marked as signed only by `DocusealWebhooksController`. The browser `completed` event only opens the
   confirmation (`?completed=1`), it never changes the record

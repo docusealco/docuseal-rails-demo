@@ -14,9 +14,9 @@ class JoinController < ApplicationController
     @attendee = RegisterAttendee.call(@event, attendee_params)
 
     if @attendee.persisted?
-      (session[:registrations] ||= {})[@event.id.to_s] = @attendee.docuseal_submitter_slug
+      (session[:registrations] ||= {})[@event.id.to_s] = @attendee.slug
 
-      redirect_to join_sign_path(@event.slug, @attendee.docuseal_submitter_slug)
+      redirect_to sign_path(@attendee.slug)
     else
       render :show, status: :unprocessable_content
     end
@@ -31,7 +31,7 @@ class JoinController < ApplicationController
 
   def load_event
     @event = Event.find_by!(slug: params[:slug])
-    @registered = @event.attendees.find_by(docuseal_submitter_slug: session.dig(:registrations, @event.id.to_s))
+    @registered = @event.attendees.find_by(slug: session.dig(:registrations, @event.id.to_s))
   end
 
   def attendee_params

@@ -29,6 +29,7 @@ class CreateSchema < ActiveRecord::Migration[8.1]
 
     create_table :attendees do |t|
       t.references :event, null: false, foreign_key: true
+      t.string :slug, null: false, index: { unique: true }
       t.string :name, null: false
       t.string :email, null: false
       t.integer :docuseal_submission_id, null: false

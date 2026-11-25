@@ -90,7 +90,7 @@
                     <%= render 'shared/download_button', src: attendee_document_path(attendee), class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' %>
                   </div>
                 <% else %>
-                  <clipboard-copy class="inline-block" data-text="<%= join_sign_url(@event.slug, attendee.docuseal_submitter_slug) %>">
+                  <clipboard-copy class="inline-block" data-text="<%= sign_url(attendee.slug) %>">
                     <button type="button" title="Copy the signing link for this attendee" class="group inline-grid h-10 cursor-pointer items-center justify-items-center rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9">
                       <span class="col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:invisible"><%= svg_icon('copy', class: 'size-4 shrink-0') %>Copy link</span>
                       <span class="invisible col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:visible"><%= svg_icon('check', class: 'size-4 shrink-0') %>Copied</span>

@@ -3,6 +3,8 @@
 class Attendee < ApplicationRecord
   belongs_to :event
 
+  attribute :slug, :string, default: -> { SecureRandom.base58(14) }
+
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :name, presence: true

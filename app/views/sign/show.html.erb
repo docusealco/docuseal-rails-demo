@@ -10,7 +10,7 @@
       Your signed documents for <span class="text-neutral-950"><%= @event.name %></span> are with <%= @event.account.name %>. Keep a copy for yourself.
       See you on <%= l @event.starts_on, format: :long %>.
     </p>
-    <%= render 'shared/download_button', src: join_sign_document_path(@event.slug, @attendee.docuseal_submitter_slug), label: 'Download signed copy', class: 'mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+    <%= render 'shared/download_button', src: sign_document_path(@attendee.slug), label: 'Download signed copy', class: 'mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
   </div>
 <% else %>
   <%= render 'shared/join_steps', current: 'Sign' %>
@@ -22,7 +22,7 @@
   <p class="border-b border-neutral-200 px-4 py-2 text-center text-sm text-neutral-500">
     <span class="font-medium text-neutral-950"><%= @event.name %></span> &middot; Signing as <%= @attendee.name %>
   </p>
-  <redirect-on-complete class="flex flex-1 flex-col" data-href="<%= join_sign_path(@event.slug, @attendee.docuseal_submitter_slug, completed: 1) %>">
+  <redirect-on-complete class="flex flex-1 flex-col" data-href="<%= sign_path(@attendee.slug, completed: 1) %>">
     <docuseal-form
       class="block flex-1"
       data-src="<%= DocusealIntegration.form_url(@attendee.docuseal_submitter_slug) %>"

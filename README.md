@@ -44,7 +44,7 @@ This is a reference implementation, not a production service. Use it as a starti
 | Upload PDFs for an event | `POST /templates/pdf` | [`create_template_from_files.rb`](lib/create_template_from_files.rb) |
 | Add fields to the document | `<docuseal-builder>` with a JWT | [`event_fields/show.html.erb`](app/views/event_fields/show.html.erb)<br>[`generate_builder_token.rb`](lib/generate_builder_token.rb) |
 | Register an attendee | `POST /submissions` with the name pre-filled | [`register_attendee.rb`](lib/register_attendee.rb) |
-| Sign the document | `<docuseal-form>` | [`join_sign/show.html.erb`](app/views/join_sign/show.html.erb) |
+| Sign the document | `<docuseal-form>` | [`sign/show.html.erb`](app/views/sign/show.html.erb) |
 | Track opened and signed | `form.viewed` and `form.completed` webhooks | [`docuseal_webhooks_controller.rb`](app/controllers/docuseal_webhooks_controller.rb) |
 | Preview a signed document | `<docuseal-form data-preview>` with a JWT | [`attendees/show.html.erb`](app/views/attendees/show.html.erb)<br>[`generate_preview_token.rb`](lib/generate_preview_token.rb) |
 | Download the signed PDF | `GET /submissions/{id}/documents` | [`get_signed_document_url.rb`](lib/get_signed_document_url.rb)<br>[`download_button.js`](app/javascript/elements/download_button.js) |
@@ -163,7 +163,7 @@ app/
   controllers/        One REST controller per resource
   views/
     event_fields/     Form builder embed
-    join_sign/        Signing form embed
+    sign/             Signing form embed
     attendees/        Signed document preview embed
     icons/            SVG icons
   javascript/elements Custom elements (copy, download, required fields, redirect after signing)

@@ -7,7 +7,7 @@ class Event < ApplicationRecord
   belongs_to :template, optional: true
   has_many :attendees, dependent: :destroy
 
-  before_validation(on: :create) { self.slug ||= SecureRandom.alphanumeric(10).downcase }
+  attribute :slug, :string, default: -> { SecureRandom.base58(14) }
 
   validates :name, :starts_on, presence: true
   validates :kind, inclusion: { in: KINDS.keys }

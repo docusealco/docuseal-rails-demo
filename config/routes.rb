@@ -18,10 +18,9 @@ Rails.application.routes.draw do
     resource :document, only: %i[show], controller: 'attendee_documents'
   end
 
-  resources :join, only: %i[show update], param: :slug do
-    resources :sign, only: %i[show], param: :slug, controller: 'join_sign' do
-      resource :document, only: %i[show], controller: 'join_sign_documents'
-    end
+  resources :join, only: %i[show update], param: :slug
+  resources :sign, only: %i[show], param: :slug do
+    resource :document, only: %i[show], controller: 'sign_documents'
   end
 
   resources :docuseal_webhooks, only: %i[create]

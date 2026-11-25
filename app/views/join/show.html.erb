@@ -12,7 +12,7 @@
         You registered as <span class="font-medium"><%= @registered.name %></span>.
         <span class="text-neutral-500"><%= @registered.signed? ? 'Your documents are signed.' : 'Your documents are not signed yet.' %></span>
       </p>
-      <%= link_to @registered.signed? ? 'View confirmation' : 'Continue to signing', join_sign_path(@event.slug, @registered.docuseal_submitter_slug), class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      <%= link_to @registered.signed? ? 'View confirmation' : 'Continue to signing', sign_path(@registered.slug), class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
     </div>
   <% end %>
   <% if @event.registration_open? %>
