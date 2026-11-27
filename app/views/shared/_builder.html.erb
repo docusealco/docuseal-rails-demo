@@ -1,0 +1,43 @@
+<%# locals: (token:, template:, roles: nil, preview: false, title: false, revisions: false, autosave: true, redirect_url: nil, custom_button: nil,
+            field_types: %w[text signature initials date number image checkbox multiple file radio select cells]) %>
+<div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-visible">
+  <%= render 'shared/embed_loading' %>
+  <docuseal-builder
+    id="docusealBuilder"
+    class="block min-h-0 flex-1"
+    data-token="<%= token %>"
+    data-roles="<%= roles %>"
+    data-preview="<%= preview %>"
+    data-language="en"
+    data-autosave="<%= autosave %>"
+    <% if custom_button %>data-custom-button-title="<%= custom_button[:title] %>" data-custom-button-url="<%= custom_button[:url] %>"<% end %>
+    data-input-mode="false"
+    data-only-defined-fields="false"
+    data-draw-field-type="text"
+    data-fields="[]"
+    data-submitters="[]"
+    data-required-fields="[]"
+    data-field-types="<%= field_types.join(',') %>"
+    data-date-formats="MM/DD/YYYY,DD/MM/YYYY,YYYY-MM-DD,D MMMM YYYY"
+    data-i18n="{}"
+    data-with-title="<%= title %>"
+    data-with-logo="false"
+    data-with-upload-button="true"
+    data-with-send-button="false"
+    data-with-sign-yourself-button="false"
+    data-with-documents-list="true"
+    data-with-dynamic-documents="true"
+    data-with-fields-list="true"
+    data-with-fields-detection="true"
+    data-with-prefillable="false"
+    data-with-custom-fields-tab="false"
+    data-with-search="false"
+    data-with-field-placeholder="false"
+    data-with-revisions="<%= revisions %>"
+    data-background-color="#ffffff"
+    data-custom-css="<%= DocusealUtils::BUILDER_CSS %>">
+  </docuseal-builder>
+</div>
+<% unless preview %>
+  <sync-template hidden data-url="<%= template_path(template) %>" data-redirect-url="<%= redirect_url %>"></sync-template>
+<% end %>

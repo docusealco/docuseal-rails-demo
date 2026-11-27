@@ -1,0 +1,11 @@
+<% content_for :title, @template.name %>
+<% content_for :full_width, true %>
+<% content_for :builder, true %>
+<% content_for :fixed_height, true %>
+<% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+  <script src="<%= DocusealUtils::BUILDER_SCRIPT_URL %>"></script>
+<% end %>
+<%= render 'shared/builder', token: @builder_token, template: @template, title: true, revisions: true, autosave: false,
+                             redirect_url: templates_path,
+                             custom_button: { title: 'Preview', url: template_preview_path(@template) } %>

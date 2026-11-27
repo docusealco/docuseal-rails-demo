@@ -1,0 +1,5 @@
+<nav class="flex items-center gap-0.5 text-sm font-medium md:gap-1 md:text-base">
+  <% { 'Events' => [root_path, controller_name.start_with?('event')], 'Documents' => [documents_path, controller_name.start_with?('document')], 'Templates' => [templates_path, controller_name.start_with?('template')] }.each do |label, (path, current)| %>
+    <%= link_to label, path, aria: { current: current ? 'page' : nil }, class: "inline-flex h-9 items-center rounded-md px-2 md:px-3 #{current ? 'bg-neutral-100 text-neutral-950' : 'text-neutral-500 hover:text-neutral-950'}" %>
+  <% end %>
+</nav>

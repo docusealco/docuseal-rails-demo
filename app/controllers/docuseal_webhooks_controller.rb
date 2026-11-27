@@ -1,19 +1,20 @@
 # frozen_string_literal: true
 
-class DocusealWebhooksController < ApplicationController
-  skip_before_action :authenticate_account!
-  skip_forgery_protection
+class DocusealWebhooksController < ActionController::API
+  COLUMNS = {
+    'form.viewed' => :opened_at,
+    'form.started' => :started_at,
+    'form.declined' => :declined_at,
+    'form.completed' => :completed_at
+  }.freeze
 
-  before_action :verify_secret
+  before_action :verify_secret!
 
   def create
-    attendee = Attendee.find_by(docuseal_submitter_id: params.dig(:data, :id))
-
-    case attendee && params[:event_type]
-    when 'form.viewed'
-      attendee.update!(opened_at: params.dig(:data, :opened_at) || Time.current) unless attendee.opened?
-    when 'form.completed'
-      attendee.update!(signed_at: params.dig(:data, :completed_at)) unless attendee.signed?
+    if params[:event_type] == 'submission.expired'
+      expire_submission
+    elsif COLUMNS.key?(params[:event_type])
+      update_submitter(COLUMNS[params[:event_type]])
     end
 
     head :ok
@@ -21,8 +22,24 @@ class DocusealWebhooksController < ApplicationController
 
   private
 
-  def verify_secret
-    secret = ENV.fetch('DOCUSEAL_WEBHOOK_SECRET', '')
+  def expire_submission
+    submission = DocusealSubmission.find_by(docuseal_id: params.dig(:data, :id))
+    submission&.update!(expired_at: params.dig(:data, :expire_at) || Time.current)
+  end
+
+  def update_submitter(column)
+    submitter = DocusealSubmitter.find_by(docuseal_id: params.dig(:data, :id))
+
+    return unless submitter && submitter[column].nil?
+
+    submitter.update!(column => params.dig(:data, column) || Time.current)
+
+    submission = submitter.docuseal_submission
+    submission.update!(completed_at: submitter.completed_at) if submission.docuseal_submitters.all?(&:completed?)
+  end
+
+  def verify_secret!
+    secret = DocusealUtils::WEBHOOK_SECRET
     header = request.headers['X-Webhook-Secret'].to_s
 
     head :unauthorized if secret.blank? || !ActiveSupport::SecurityUtils.secure_compare(header, secret)

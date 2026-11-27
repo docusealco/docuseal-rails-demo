@@ -30,3 +30,5 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+/db.sqlite3*

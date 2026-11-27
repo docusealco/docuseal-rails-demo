@@ -1,0 +1,38 @@
+<%# locals: (src:, class:, token: nil, preview: false, dry_run: false, role: nil, email: nil, completed_redirect_url: nil) %>
+<docuseal-form
+  id="docusealForm"
+  class="<%= local_assigns[:class] %>"
+  data-src="<%= src %>"
+  <% if token %>data-token="<%= token %>"<% end %>
+  <% if email %>data-email="<%= email %>"<% end %>
+  <% if role %>data-role="<%= role %>"<% end %>
+  <% if completed_redirect_url %>data-completed-redirect-url="<%= completed_redirect_url %>"<% end %>
+  data-preview="<%= preview %>"
+  data-dry-run="<%= dry_run %>"
+  data-logo="<%= request.base_url %>/icon.svg"
+  data-fields="[]"
+  data-values="{}"
+  data-metadata="{}"
+  data-readonly-fields=""
+  data-with-title="false"
+  data-with-field-names="true"
+  data-with-field-placeholder="false"
+  data-with-download-button="true"
+  data-with-complete-button="false"
+  data-with-send-copy-button="true"
+  data-with-decline="false"
+  data-with-search="false"
+  data-send-copy-email="false"
+  data-allow-to-resubmit="true"
+  data-allow-typed-signature="true"
+  data-reuse-signature="true"
+  data-remember-signature="false"
+  data-autoscroll-fields="true"
+  data-order-as-on-page="false"
+  data-go-to-last="true"
+  data-skip-fields="false"
+  data-only-required-fields="false"
+  data-minimize="false"
+  data-background-color="#ffffff"
+  data-custom-css="<%= DocusealUtils::FORM_CSS %>">
+</docuseal-form>

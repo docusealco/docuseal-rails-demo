@@ -4,7 +4,8 @@ class SignController < ApplicationController
   skip_before_action :authenticate_account!
 
   def show
-    @attendee = Attendee.find_by!(slug: params[:slug])
-    @event = @attendee.event
+    @submitter = DocusealSubmitter.find_by!(slug: params[:slug])
+    @submission = @submitter.docuseal_submission
+    @event = @submitter.attendee&.event
   end
 end

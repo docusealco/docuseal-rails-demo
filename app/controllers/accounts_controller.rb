@@ -13,7 +13,7 @@ class AccountsController < ApplicationController
     if @account.save
       sign_in(@account)
 
-      redirect_to root_path, notice: "Welcome, #{@account.name}."
+      redirect_to root_path, notice: "Welcome, #{@account.name}! Your account is ready."
     else
       render :new, status: :unprocessable_content
     end

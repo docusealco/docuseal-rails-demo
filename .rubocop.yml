@@ -21,6 +21,12 @@ Metrics/MethodLength:
 
 Metrics/AbcSize:
   Max: 45
+  Exclude:
+    - 'db/migrate/**'
+
+Metrics/BlockLength:
+  Exclude:
+    - config/routes.rb
 
 Layout/LineLength:
   AllowedPatterns: ['\A\s*#']
@@ -32,4 +38,7 @@ Rails/StrongParametersExpect:
   Enabled: false
 
 Rails/Output:
+  Enabled: false
+
+Rails/UniqueValidationWithoutIndex:
   Enabled: false

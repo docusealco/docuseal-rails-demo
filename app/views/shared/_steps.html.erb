@@ -1,16 +1,16 @@
 <%# locals: (steps:, current:) %>
-<ol class="flex items-center gap-2 text-sm sm:gap-3">
+<ol class="flex items-center gap-1.5 text-sm sm:gap-3">
   <% steps.each_with_index do |step, index| %>
     <% if index.positive? %>
-      <li class="h-px w-4 sm:w-8 <%= index <= current ? 'bg-black' : 'bg-neutral-300' %>"></li>
+      <li class="h-px w-2 sm:w-8 <%= index <= current ? 'bg-black' : 'bg-neutral-300' %>"></li>
     <% end %>
-    <li class="flex items-center gap-2 <%= 'text-neutral-500' if index > current %>">
+    <li class="flex items-center gap-1.5 sm:gap-2 <%= 'text-neutral-500' if index > current %>">
       <% if index < current %>
-        <span class="flex size-7 items-center justify-center rounded-full bg-black text-xs text-white"><%= svg_icon('check', class: 'size-4') %></span>
+        <span class="flex size-6 shrink-0 items-center sm:size-7 justify-center rounded-full bg-black text-xs text-white"><%= svg_icon('check', class: 'size-4') %></span>
       <% elsif index == current %>
-        <span class="flex size-7 items-center justify-center rounded-full bg-black text-xs font-medium text-white"><%= index + 1 %></span>
+        <span class="flex size-6 shrink-0 items-center sm:size-7 justify-center rounded-full bg-black text-xs font-medium text-white"><%= index + 1 %></span>
       <% else %>
-        <span class="flex size-7 items-center justify-center rounded-full border border-neutral-500 text-xs"><%= index + 1 %></span>
+        <span class="flex size-6 shrink-0 items-center sm:size-7 justify-center rounded-full border border-neutral-500 text-xs"><%= index + 1 %></span>
       <% end %>
       <span class="<%= index == current ? 'font-medium' : 'hidden sm:inline' %>"><%= step %></span>
     </li>

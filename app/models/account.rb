@@ -11,8 +11,10 @@ class Account < ApplicationRecord
   has_secure_password
 
   has_many :events, dependent: :destroy
-  has_many :templates, dependent: :destroy
-  has_many :attendees, through: :events
+  has_many :attendees, dependent: :destroy
+  has_many :documents, dependent: :destroy
+  has_many :docuseal_submissions, dependent: :destroy
+  has_many :docuseal_templates, dependent: :destroy
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 

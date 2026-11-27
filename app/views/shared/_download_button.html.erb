@@ -1,6 +1,6 @@
 <%# locals: (src:, label: 'Download', class:) %>
 <download-button class="inline-block" data-src="<%= src %>">
-  <button type="button" class="group cursor-pointer <%= local_assigns[:class] %> disabled:cursor-wait">
+  <button type="button" class="group cursor-pointer <%= local_assigns[:class] %> disabled:cursor-wait disabled:opacity-60">
     <%= render 'shared/spinner' %>
     <%= svg_icon('download', class: 'size-4 shrink-0 group-disabled:hidden') %>
     <%= label %>

@@ -1,0 +1,34 @@
+<% content_for :title, @template.name %>
+<% content_for :full_width, true %>
+<% content_for :builder, true %>
+<% content_for :fixed_height, true %>
+<% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+  <script src="<%= DocusealUtils::BUILDER_SCRIPT_URL %>"></script>
+<% end %>
+<div class="mb-0.5 border-b border-neutral-200">
+  <div class="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <%= link_to templates_path, class: 'inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950' do %>
+        <%= svg_icon('arrow_left', class: 'size-4 shrink-0') %>
+        Templates
+      <% end %>
+      <p class="truncate text-base">
+        <span class="font-medium"><%= @template.name %></span>
+        <span class="text-neutral-500">&middot; <%= @template.roles.to_sentence %> &middot; Created <%= l @template.created_at.to_date, format: :long %></span>
+      </p>
+    </div>
+    <div class="grid shrink-0 grid-cols-3 gap-2 sm:flex">
+      <%= link_to 'Preview', template_preview_path(@template), class: 'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      <%= link_to edit_template_path(@template), class: 'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' do %>
+        <%= svg_icon('pencil', class: 'size-4 shrink-0') %>
+        Edit
+      <% end %>
+      <%= link_to new_document_path(template_id: @template.id), class: 'inline-flex gap-2 h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' do %>
+        <%= svg_icon('plus', class: 'size-4 shrink-0') %>
+        Use
+      <% end %>
+    </div>
+  </div>
+</div>
+<%= render 'shared/builder', token: @builder_token, template: @template, preview: true %>

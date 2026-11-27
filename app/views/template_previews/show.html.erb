@@ -1,0 +1,28 @@
+<% content_for :title, @template.name %>
+<% content_for :full_width, true %>
+<% content_for :fixed_height, true %>
+<% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+  <script src="<%= DocusealUtils::FORM_SCRIPT_URL %>"></script>
+<% end %>
+<div class="border-b border-neutral-200">
+  <div class="mx-auto flex w-full max-w-[1648px] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+    <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+      <p class="truncate text-base text-neutral-500">
+        Signing preview of <span class="text-neutral-950"><%= @template.name %></span>
+      </p>
+      <% if @template.roles.many? %>
+        <nav class="flex items-center gap-1 text-sm font-medium">
+          <% @template.roles.each do |role| %>
+            <%= link_to role, template_preview_path(@template, role:), aria: { current: role == @role ? 'page' : nil }, class: "inline-flex h-9 items-center rounded-md px-3 whitespace-nowrap #{role == @role ? 'bg-neutral-100 text-neutral-950' : 'text-neutral-500 hover:text-neutral-950'}" %>
+          <% end %>
+        </nav>
+      <% end %>
+    </div>
+    <%= link_to 'Exit preview', template_path(@template), class: 'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black shrink-0' %>
+  </div>
+</div>
+<div class="relative flex min-h-0 flex-1 flex-col">
+  <%= render 'shared/embed_loading' %>
+  <%= render 'shared/form', src: "#{DocusealUtils::TEMPLATE_FORM_URL}/#{@template.slug}", class: 'block min-h-0 flex-1 overflow-y-auto', dry_run: true, role: @role %>
+</div>

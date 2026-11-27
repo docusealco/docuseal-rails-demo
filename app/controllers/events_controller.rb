@@ -4,13 +4,19 @@ class EventsController < ApplicationController
   before_action :load_event, only: %i[show edit update destroy]
 
   def index
-    @events = current_account.events.includes(:template).order(:starts_on)
-    @registered_counts = Attendee.where(event: @events).group(:event_id).count
-    @signed_counts = Attendee.where(event: @events).where.not(signed_at: nil).group(:event_id).count
+    events = current_account.events
+    @counts = { nil => events.active.count, 'true' => events.archived.count }
+    events = (params[:archived] ? events.archived : events.active).includes(:docuseal_template).order(:starts_on)
+    @events, @pagination = paginate(events)
+    @registered_counts = current_account.attendees.group(:event_id).count
+    @signed_counts = current_account.attendees.joins(:docuseal_submitter)
+                                    .where.not(docuseal_submitters: { completed_at: nil }).group(:event_id).count
   end
 
   def show
-    @attendees = @event.attendees.order(created_at: :desc)
+    attendees = @event.attendees.includes(:docuseal_submitter, document: { docuseal_submission: :docuseal_submitters })
+                      .order(created_at: :desc)
+    @attendees, @pagination = paginate(attendees)
   end
 
   def new
@@ -23,7 +29,7 @@ class EventsController < ApplicationController
     @event = current_account.events.new(event_params)
 
     if @event.save
-      redirect_to event_documents_path(@event, setup: 1)
+      redirect_to event_documents_path(@event, setup: true)
     else
       render :new, status: :unprocessable_content
     end
@@ -31,22 +37,25 @@ class EventsController < ApplicationController
 
   def update
     if @event.update(event_params)
-      redirect_to @event, notice: 'Event updated.'
+      redirect_to @event, notice: 'The event has been updated.'
     else
       render :edit, status: :unprocessable_content
     end
   end
 
   def destroy
-    ArchiveEvent.call(@event)
+    @event.update!(archived_at: Time.current)
 
-    redirect_to events_path, notice: 'Event deleted.'
+    redirect_to events_path, notice: 'The event has been archived.'
   end
 
   private
 
   def load_event
-    @event = current_account.events.find(params[:id])
+    events = current_account.events
+    events = events.active unless action_name == 'show'
+
+    @event = events.find(params[:id])
   end
 
   def event_params

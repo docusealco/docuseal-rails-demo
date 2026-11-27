@@ -11,18 +11,24 @@ class JoinController < ApplicationController
   def update
     return redirect_to join_path(@event.slug) unless @event.registration_open?
 
-    @attendee = RegisterAttendee.call(@event, attendee_params)
+    @attendee = @event.attendees.new(attendee_params.merge(account: @event.account))
 
-    if @attendee.persisted?
-      (session[:registrations] ||= {})[@event.id.to_s] = @attendee.slug
+    return render :show, status: :unprocessable_content unless @attendee.valid?
 
-      redirect_to sign_path(@attendee.slug)
-    else
-      render :show, status: :unprocessable_content
-    end
+    docuseal_submission = DocusealUtils.create_submission(
+      @event.docuseal_template,
+      [{ name: @attendee.name, email: @attendee.email, values: { 'Full Name' => @attendee.name } }]
+    )
+
+    @attendee.update!(docuseal_submitter: docuseal_submission.docuseal_submitters.first)
+    @event.account.documents.create!(docuseal_template: @event.docuseal_template, docuseal_submission:,
+                                     attendee: @attendee)
+
+    (session[:registrations] ||= {})[@event.id.to_s] = @attendee.slug
+
+    redirect_to sign_path(@attendee.slug)
   rescue Docuseal::Api::Error
-    @attendee = @event.attendees.new(attendee_params)
-    @attendee.errors.add(:base, 'Registration is not available right now. Please contact the organizer.')
+    @attendee.errors.add(:base, 'Registration is unavailable right now. Please contact the organizer.')
 
     render :show, status: :unprocessable_content
   end
@@ -30,8 +36,9 @@ class JoinController < ApplicationController
   private
 
   def load_event
-    @event = Event.find_by!(slug: params[:slug])
-    @registered = @event.attendees.find_by(slug: session.dig(:registrations, @event.id.to_s))
+    @event = Event.active.find_by!(slug: params[:slug])
+    @registered = @event.attendees.joins(:docuseal_submitter)
+                        .find_by(docuseal_submitters: { slug: session.dig(:registrations, @event.id.to_s) })
   end
 
   def attendee_params

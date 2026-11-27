@@ -1,0 +1,33 @@
+<% content_for :title, @document.docuseal_template.name %>
+<% content_for :full_width, true %>
+<% content_for :fixed_height, true %>
+<% content_for :head do %>
+  <meta name="turbo-visit-control" content="reload">
+  <script src="<%= DocusealUtils::FORM_SCRIPT_URL %>"></script>
+<% end %>
+<div class="border-b border-neutral-200">
+  <div class="mx-auto flex w-full max-w-[1648px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <div class="min-w-0">
+      <% event = @document.attendee&.event %>
+      <%= link_to event || documents_path, class: 'inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950' do %>
+        <%= svg_icon('arrow_left', class: 'size-4 shrink-0') %>
+        <%= event ? event.name : 'Documents' %>
+      <% end %>
+      <p class="truncate text-base">
+        <span class="font-medium"><%= @document.docuseal_submitters.map(&:name).to_sentence %></span>
+        <span class="text-neutral-500">&middot; <%= @document.docuseal_template.name %> &middot; <%= @document.completed? ? "Signed #{l @document.completed_at.to_date, format: :long}" : (@document.expired? ? 'Expired' : 'Not signed yet') %><%= ' · Archived' if @document.archived_at %></span>
+      </p>
+    </div>
+    <% if @document.completed? %>
+      <div class="flex shrink-0 gap-2">
+        <%= render 'shared/download_button', src: document_audit_log_path(@document), label: 'Audit log', class: 'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+        <%= render 'shared/download_button', src: document_download_path(@document), class: 'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      </div>
+    <% end %>
+  </div>
+</div>
+<div class="relative flex min-h-0 flex-1 flex-col">
+  <%= render 'shared/embed_loading' %>
+  <%= render 'shared/form', src: "#{DocusealUtils::FORM_URL}/#{@document.docuseal_submitters.first.slug}",
+                            class: 'block min-h-0 flex-1 overflow-y-auto', token: @form_token, preview: true %>
+</div>

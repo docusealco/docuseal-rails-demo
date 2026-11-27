@@ -1,0 +1,36 @@
+<% content_for :title, @template.name %>
+<% if params[:step] == 'signers' %>
+  <%= render 'shared/document_steps', current: 'Signers' %>
+  <div class="mx-auto max-w-xl">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Invite signers</h1>
+    <p class="mt-1 mb-8 text-base text-neutral-500">
+      Invite <%= @roles.one? ? 'the signer' : "the #{@roles.size} signers" %> of <span class="text-neutral-950"><%= @template.name %></span>.
+      DocuSeal can email the signing link to signers with an email; you can also copy each link and share it yourself.
+    </p>
+    <%= render 'invite_form', url: document_path(@document), method: :patch, roles: @roles, message: @message %>
+    <p class="mt-4 text-center text-base">
+      <%= link_to 'Back to fields', edit_document_path(@document), class: 'inline-flex h-11 items-center text-neutral-500 underline-offset-4 hover:underline' %>
+    </p>
+  </div>
+<% else %>
+  <%= render 'shared/document_steps', current: 'Fields' %>
+  <% content_for :full_width, true %>
+  <% content_for :builder, true %>
+  <% content_for :fixed_height, true %>
+  <% content_for :head do %>
+    <meta name="turbo-visit-control" content="reload">
+    <script src="<%= DocusealUtils::BUILDER_SCRIPT_URL %>"></script>
+  <% end %>
+  <div class="mb-0.5 border-b border-neutral-200">
+    <div class="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
+      <p class="hidden max-w-4xl text-base text-neutral-500 sm:block">
+        Place the fields signers fill in and sign on <span class="text-neutral-950"><%= @template.name %></span>. Add at least one field; changes are saved automatically.
+        To add a second signing party, click the + icon next to the first party.
+      </p>
+      <fields-required class="grid shrink-0 inert:opacity-40" inert>
+        <%= link_to 'Next', edit_document_path(@document, step: 'signers'), class: 'inline-flex h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      </fields-required>
+    </div>
+  </div>
+  <%= render 'shared/builder', token: @builder_token, template: @template %>
+<% end %>

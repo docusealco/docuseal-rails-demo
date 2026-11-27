@@ -1,0 +1,24 @@
+<%# locals: (pagination:) %>
+<% if pagination[:page] > 1 || pagination[:next] %>
+  <% link = 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+  <% disabled = 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-200 px-3 text-sm font-medium text-neutral-400' %>
+  <nav class="mt-4 flex items-center justify-between gap-4" aria-label="Pagination">
+    <% if pagination[:page] > 1 %>
+      <%= link_to url_for(request.query_parameters.merge(page: pagination[:page] - 1)), class: link, rel: 'prev' do %>
+        <%= svg_icon('arrow_left', class: 'size-4 shrink-0') %>
+        Previous
+      <% end %>
+    <% else %>
+      <span class="<%= disabled %>"><%= svg_icon('arrow_left', class: 'size-4 shrink-0') %>Previous</span>
+    <% end %>
+    <span class="text-sm text-neutral-500">Page <%= pagination[:page] %></span>
+    <% if pagination[:next] %>
+      <%= link_to url_for(request.query_parameters.merge(page: pagination[:page] + 1)), class: link, rel: 'next' do %>
+        Next
+        <%= svg_icon('arrow_right', class: 'size-4 shrink-0') %>
+      <% end %>
+    <% else %>
+      <span class="<%= disabled %>">Next<%= svg_icon('arrow_right', class: 'size-4 shrink-0') %></span>
+    <% end %>
+  </nav>
+<% end %>

@@ -1,36 +1,39 @@
-<% content_for :title, @event.name %>
+<% name = @event&.name || @submission.docuseal_template.name %>
+<% content_for :title, name %>
 <% content_for :public, true %>
-<% content_for :brand_path, join_path(@event.slug) %>
-<% if @attendee.signed? || params[:completed] %>
-  <%= render 'shared/join_steps', current: 'Done' %>
+<% content_for :brand_path, @event ? join_path(@event.slug) : sign_path(@submitter.slug) %>
+<% if @submitter.completed? || params[:completed] %>
+  <%= render 'shared/join_steps', current: 'Done' if @event %>
   <div class="mx-auto max-w-xl text-center">
     <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-black text-white"><%= svg_icon('check', class: 'size-6') %></span>
-    <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">You're registered, <%= @attendee.name %></h1>
-    <p class="mt-2 text-base text-neutral-500">
-      Your signed documents for <span class="text-neutral-950"><%= @event.name %></span> are with <%= @event.account.name %>. Keep a copy for yourself.
-      See you on <%= l @event.starts_on, format: :long %>.
-    </p>
-    <%= render 'shared/download_button', src: sign_document_path(@attendee.slug), label: 'Download signed copy', class: 'mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+    <% if @event %>
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">You're registered, <%= @submitter.name %></h1>
+      <p class="mt-2 text-base text-neutral-500">
+        Your signed documents for <span class="text-neutral-950"><%= @event.name %></span> are with <%= @event.account.name %>. Keep a copy for yourself.
+        See you on <%= l @event.starts_on, format: :long %>.
+      </p>
+    <% else %>
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Thank you, <%= @submitter.name %></h1>
+      <p class="mt-2 text-base text-neutral-500">
+        You signed <span class="text-neutral-950"><%= name %></span> for <%= @submission.account.name %>. Keep a copy for yourself.
+      </p>
+    <% end %>
+    <%= render 'shared/download_button', src: sign_download_path(@submitter.slug), label: 'Download signed copy', class: 'mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
   </div>
 <% else %>
-  <%= render 'shared/join_steps', current: 'Sign' %>
+  <%= render 'shared/join_steps', current: 'Sign' if @event %>
   <% content_for :full_width, true %>
+  <% content_for :fixed_height, true %>
   <% content_for :head do %>
-  <meta name="turbo-visit-control" content="reload">
-    <script src="<%= DocusealIntegration.script_url('form') %>"></script>
+    <meta name="turbo-visit-control" content="reload">
+    <script src="<%= DocusealUtils::FORM_SCRIPT_URL %>"></script>
   <% end %>
   <p class="border-b border-neutral-200 px-4 py-2 text-center text-sm text-neutral-500">
-    <span class="font-medium text-neutral-950"><%= @event.name %></span> &middot; Signing as <%= @attendee.name %>
+    <span class="font-medium text-neutral-950"><%= name %></span> &middot; Signing as <%= @submitter.name %>
   </p>
-  <redirect-on-complete class="flex flex-1 flex-col" data-href="<%= sign_path(@attendee.slug, completed: 1) %>">
-    <docuseal-form
-      class="block flex-1"
-      data-src="<%= DocusealIntegration.form_url(@attendee.docuseal_submitter_slug) %>"
-      <% if DocusealIntegration.data_host %>data-host="<%= DocusealIntegration.data_host %>"<% end %>
-      data-email="<%= @attendee.email %>"
-      data-with-title="false"
-      data-send-copy-email="false"
-      data-custom-css="<%= DocusealIntegration.custom_css('form') %>">
-    </docuseal-form>
-  </redirect-on-complete>
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    <%= render 'shared/embed_loading' %>
+    <%= render 'shared/form', src: "#{DocusealUtils::FORM_URL}/#{@submitter.slug}", class: 'block min-h-0 flex-1 overflow-y-auto',
+                              email: @submitter.email, completed_redirect_url: sign_url(@submitter.slug, completed: true) %>
+  </div>
 <% end %>

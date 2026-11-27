@@ -15,7 +15,7 @@
       <%= f.label :password, class: 'mb-1.5 block text-sm font-medium' %>
       <%= f.password_field :password, required: true, minlength: 6, autocomplete: 'new-password', class: 'block h-11 w-full rounded-md border border-neutral-500 px-3.5 text-base placeholder:text-neutral-500 focus:border-black focus:ring-1 focus:ring-black focus:outline-none' %>
     </div>
-    <%= f.button class: 'group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
+    <%= f.button class: 'group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60' do %>
       <%= render 'shared/spinner' %>
       Create account
     <% end %>

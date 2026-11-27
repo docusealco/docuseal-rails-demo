@@ -43,13 +43,17 @@ def seed_attendee(event, name, signed, document_values)
   values = { 'Full Name' => name }
   values.merge!(document_values, 'Date' => Date.current.to_s, 'Signature' => name) if signed
 
-  submission = Docuseal.create_submission(template_id: event.template.docuseal_template_id, send_email: false,
-                                          submitters: [{ name:, email:, completed: signed, values: }])
-  submitter = submission['submitters'].first
+  docuseal_submission = DocusealUtils.create_submission(event.docuseal_template,
+                                                        [{ name:, email:, values:, completed: signed }])
+  docuseal_submitter = docuseal_submission.docuseal_submitters.first
 
-  event.attendees.create!(name:, email:, signed_at: signed ? Time.current : nil,
-                          docuseal_submission_id: submission['id'], docuseal_submitter_id: submitter['id'],
-                          docuseal_submitter_slug: submitter['slug'])
+  if signed
+    docuseal_submission.update!(completed_at: Time.current)
+    docuseal_submitter.update!(completed_at: Time.current)
+  end
+
+  attendee = event.attendees.create!(account: event.account, name:, email:, docuseal_submitter:)
+  event.account.documents.create!(docuseal_template: event.docuseal_template, docuseal_submission:, attendee:)
 end
 
 puts 'DOCUSEAL_API_KEY is not set: demo accounts are created without documents and attendees' if Docuseal.key.blank?
@@ -64,16 +68,22 @@ Account::DEMO_ACCOUNTS.each do |attrs|
   document_name, file, document_values = seed[:document]
 
   if Docuseal.key.present?
-    docuseal_template = Docuseal.create_template_from_html(name: document_name, folder_name: account.name,
-                                                           html: Rails.root.join('db/seeds', file).read)
+    docuseal_template = account.docuseal_templates.new(name: document_name)
 
-    template = account.templates.create!(name: document_name, docuseal_template_id: docuseal_template['id'])
+    template = Docuseal.create_template_from_html(name: document_name, folder_name: account.name,
+                                                  external_id: docuseal_template.external_id,
+                                                  html: Rails.root.join('db/seeds', file).read)
+
+    docuseal_template.update!(docuseal_id: template['id'], slug: template['slug'],
+                              roles: template['submitters'].pluck('name'))
   end
 
   seed[:events].each do |(name, kind, days, description, attendees)|
     event = account.events.create!(name:, kind:, description:, starts_on: days.days.from_now,
-                                   template: attendees && template)
+                                   docuseal_template: attendees && docuseal_template)
 
-    attendees.to_a.each { |(attendee, signed)| seed_attendee(event, attendee, signed, document_values) } if template
+    next unless docuseal_template
+
+    attendees.to_a.each { |(attendee, signed)| seed_attendee(event, attendee, signed, document_values) }
   end
 end

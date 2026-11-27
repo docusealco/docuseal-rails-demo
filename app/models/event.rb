@@ -4,8 +4,11 @@ class Event < ApplicationRecord
   KINDS = { 'meeting' => 'Meeting', 'conference' => 'Conference', 'sport' => 'Sports event' }.freeze
 
   belongs_to :account
-  belongs_to :template, optional: true
+  belongs_to :docuseal_template, optional: true
   has_many :attendees, dependent: :destroy
+
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
 
   attribute :slug, :string, default: -> { SecureRandom.base58(14) }
 
@@ -19,6 +22,6 @@ class Event < ApplicationRecord
   end
 
   def registration_open?
-    template.present? && starts_on >= Date.current
+    docuseal_template.present? && starts_on >= Date.current
   end
 end

@@ -8,22 +8,26 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy]
   resources :accounts, only: %i[new create]
 
-  resources :events do
+  resources :events, only: %i[index show new edit create update destroy] do
     resource :documents, only: %i[show update], controller: 'event_documents'
     resource :fields, only: %i[show], controller: 'event_fields'
     resource :share, only: %i[show], controller: 'event_share'
   end
 
-  resources :attendees, only: %i[show] do
-    resource :document, only: %i[show], controller: 'attendee_documents'
+  resources :templates, only: %i[index show new edit create update destroy] do
+    resource :preview, only: %i[show], controller: 'template_previews'
+  end
+
+  resources :documents, only: %i[index show new edit create update destroy] do
+    resource :download, only: %i[show], controller: 'document_downloads'
+    resource :audit_log, only: %i[show], controller: 'document_audit_logs'
   end
 
   resources :join, only: %i[show update], param: :slug
+
   resources :sign, only: %i[show], param: :slug do
-    resource :document, only: %i[show], controller: 'sign_documents'
+    resource :download, only: %i[show], controller: 'sign_downloads'
   end
 
   resources :docuseal_webhooks, only: %i[create]
-
-  match '*path', to: 'not_found#show', via: :all
 end

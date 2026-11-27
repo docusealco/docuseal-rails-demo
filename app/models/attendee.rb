@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 class Attendee < ApplicationRecord
+  belongs_to :account
   belongs_to :event
-
-  attribute :slug, :string, default: -> { SecureRandom.base58(14) }
+  belongs_to :docuseal_submitter, optional: true
+  has_one :docuseal_submission, through: :docuseal_submitter
+  has_one :document, dependent: :delete
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
@@ -11,11 +13,5 @@ class Attendee < ApplicationRecord
   validates :email, presence: true, format: { with: EMAIL_FORMAT }
   validates :email, uniqueness: { scope: :event_id, message: 'is already registered for this event' }
 
-  def opened?
-    opened_at.present?
-  end
-
-  def signed?
-    signed_at.present?
-  end
+  delegate :slug, :status, :completed?, :completed_at, to: :docuseal_submitter
 end

@@ -1,76 +1,38 @@
-# syntax=docker/dockerfile:1
-# check=error=true
+FROM ruby:4.0.10-alpine
 
-# This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t event_registrations_rails .
-# docker run -d -p 80:3000 -e RAILS_MASTER_KEY=<value from config/master.key> --name event_registrations_rails event_registrations_rails
+ENV RAILS_ENV=production
+ENV BUNDLE_WITHOUT="development:test"
 
-# For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
+WORKDIR /app
 
-# Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=4.0.9
-FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
+RUN apk add --no-cache libpq libstdc++
 
-# Rails app lives here
-WORKDIR /rails
+RUN addgroup -g 2000 app && adduser -u 2000 -G app -s /bin/sh -D -h /home/app app
 
-# Install base packages
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 postgresql-client && \
-    ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+COPY --chown=app:app ./Gemfile ./Gemfile.lock ./
 
-# Set production environment variables and enable jemalloc for reduced memory usage and latency.
-ENV RAILS_ENV="production" \
-    BUNDLE_DEPLOYMENT="1" \
-    BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development" \
-    LD_PRELOAD="/usr/local/lib/libjemalloc.so"
+RUN apk add --no-cache build-base git libpq-dev yaml-dev && bundle install && apk del --no-cache build-base git libpq-dev yaml-dev && rm -rf ~/.bundle /usr/local/bundle/cache
 
-# Throw-away build stage to reduce size of final image
-FROM base AS build
+COPY --chown=app:app ./bin ./bin
+COPY --chown=app:app ./app ./app
+COPY --chown=app:app ./config ./config
+COPY --chown=app:app ./db ./db
+COPY --chown=app:app ./lib ./lib
+COPY --chown=app:app ./public ./public
+COPY --chown=app:app LICENSE README.md Rakefile config.ru ./
 
-# Install packages needed to build gems
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev pkg-config && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+RUN mkdir -p log tmp && \
+    SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && \
+    bundle exec bootsnap precompile -j 1 --gemfile app/ lib/ && \
+    chown -R app:app log tmp public/assets
 
-# Install application gems
-COPY Gemfile Gemfile.lock ./
+RUN mkdir -p /data && chown app:app /data
 
-RUN bundle install && \
-    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
-    # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
-    bundle exec bootsnap precompile -j 1 --gemfile
+USER app
+ENV HOME=/home/app
+ENV WORKDIR=/data
 
-# Copy application code
-COPY . .
+ENTRYPOINT ["/app/bin/docker-entrypoint"]
 
-# Precompile bootsnap code for faster boot times.
-# -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
-RUN bundle exec bootsnap precompile -j 1 app/ lib/
-
-# Precompiling assets for production without requiring secret RAILS_MASTER_KEY
-RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
-
-
-
-
-# Final stage for app image
-FROM base
-
-# Run and own only the runtime files as a non-root user for security
-RUN groupadd --system --gid 1000 rails && \
-    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
-USER 1000:1000
-
-# Copy built artifacts: gems, application
-COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
-COPY --chown=rails:rails --from=build /rails /rails
-
-# Entrypoint prepares the database.
-ENTRYPOINT ["/rails/bin/docker-entrypoint"]
-
-# Start the server by default, this can be overwritten at runtime
 EXPOSE 3000
 CMD ["./bin/rails", "server"]

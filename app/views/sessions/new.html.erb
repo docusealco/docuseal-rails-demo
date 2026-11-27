@@ -11,7 +11,7 @@
         <%= f.label :password, class: 'mb-1.5 block text-sm font-medium' %>
         <%= f.password_field :password, required: true, autocomplete: 'current-password', class: 'block h-11 w-full rounded-md border border-neutral-500 px-3.5 text-base placeholder:text-neutral-500 focus:border-black focus:ring-1 focus:ring-black focus:outline-none' %>
       </div>
-      <%= f.button class: 'group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
+      <%= f.button class: 'group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60' do %>
         <%= render 'shared/spinner' %>
         Sign in
       <% end %>
@@ -25,7 +25,7 @@
     <p class="mt-1 text-base text-neutral-500">Each account has its own events and documents. Click one to sign in.</p>
     <div class="mt-4 space-y-2">
       <% Account::DEMO_ACCOUNTS.each do |account| %>
-        <%= button_to session_path, params: { email: account[:email], password: Account::DEMO_PASSWORD }, class: 'group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-500 p-4 text-left hover:border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
+        <%= button_to session_path, params: { email: account[:email], password: Account::DEMO_PASSWORD }, class: 'group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-500 p-4 text-left hover:border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60' do %>
           <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-black text-base font-medium text-white"><%= account[:name].first %></span>
           <span class="min-w-0 flex-1">
             <span class="block text-base font-medium"><%= account[:name] %></span>
@@ -36,7 +36,7 @@
         <% end %>
       <% end %>
     </div>
-    <% demo_event = Event.joins(:account).where(accounts: { email: Account::DEMO_ACCOUNTS.pluck(:email) }).where.not(template_id: nil).where(starts_on: Date.current..).order(:starts_on).first %>
+    <% demo_event = Event.joins(:account).where(accounts: { email: Account::DEMO_ACCOUNTS.pluck(:email) }).where.not(docuseal_template_id: nil).where(starts_on: Date.current..).order(:starts_on).first %>
     <% if demo_event %>
       <p class="mt-4 text-base text-neutral-500">
         Or <%= link_to 'try signing a document', join_path(demo_event.slug), class: 'text-neutral-950 underline underline-offset-4' %> as an attendee.

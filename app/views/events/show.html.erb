@@ -1,19 +1,22 @@
 <div class="flex flex-wrap items-start justify-between gap-4">
   <div>
-    <%= link_to events_path, class: '-mt-3 inline-flex h-11 items-center gap-1.5 text-base text-neutral-500 hover:text-neutral-950' do %>
+    <%= link_to events_path(archived: @event.archived_at ? true : nil), class: '-mt-3 inline-flex h-11 items-center gap-1.5 text-base text-neutral-500 hover:text-neutral-950' do %>
       <%= svg_icon('arrow_left', class: 'size-4 shrink-0') %>
       Events
     <% end %>
     <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl"><%= @event.name %></h1>
-    <p class="mt-2 text-base text-neutral-500"><%= @event.kind_label %> &middot; <%= l @event.starts_on, format: :long %></p>
+    <p class="mt-2 text-base text-neutral-500"><%= @event.kind_label %> &middot; <%= l @event.starts_on, format: :long %><%= " · Archived #{l @event.archived_at.to_date, format: :long}" if @event.archived_at %></p>
   </div>
-  <div class="flex gap-2">
-    <%= link_to 'Edit', edit_event_path(@event), class: 'inline-flex h-11 items-center justify-center rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
-    <%= button_to @event, method: :delete, form: { data: { turbo_confirm: 'Delete this event and its attendees? Their signed documents are archived in DocuSeal.' } }, class: 'group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
-      <%= render 'shared/spinner' %>
-      Delete
-    <% end %>
-  </div>
+  <% unless @event.archived_at %>
+    <div class="flex gap-2">
+      <%= link_to 'Edit', edit_event_path(@event), class: 'inline-flex h-11 items-center justify-center rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      <%= button_to @event, method: :delete, form: { data: { turbo_confirm: 'Archive this event? Registration closes and the event leaves your list. Its documents stay in Documents.' } }, class: 'group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60' do %>
+        <%= render 'shared/spinner' %>
+        <%= svg_icon('archive', class: 'size-4 shrink-0 group-disabled:hidden') %>
+        Archive
+      <% end %>
+    </div>
+  <% end %>
 </div>
 <% if @event.description.present? %>
   <div class="mt-6 max-w-prose space-y-4 text-base/7 text-neutral-700"><%= simple_format @event.description %></div>
@@ -22,21 +25,23 @@
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
       <h2 class="text-lg font-semibold tracking-tight">Waivers and agreements</h2>
-      <p class="text-base text-neutral-500"><%= @event.template&.name || 'Registration opens once documents are attached.' %></p>
+      <p class="text-base text-neutral-500"><%= @event.docuseal_template&.name || (@event.archived_at ? 'No documents attached.' : 'Registration opens once documents are attached.') %></p>
     </div>
-    <div class="flex gap-2">
-      <% if @event.template %>
-        <%= link_to event_fields_path(@event), class: 'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' do %>
-          <%= svg_icon('pencil', class: 'size-4 shrink-0') %>
-          Edit fields
+    <% unless @event.archived_at %>
+      <div class="flex gap-2">
+        <% if @event.docuseal_template %>
+          <%= link_to event_fields_path(@event), class: 'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' do %>
+            <%= svg_icon('pencil', class: 'size-4 shrink-0') %>
+            Edit fields
+          <% end %>
+          <%= link_to 'Replace', event_documents_path(@event), class: 'inline-flex h-11 items-center justify-center rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+        <% else %>
+          <%= link_to 'Add documents', event_documents_path(@event, setup: true), class: 'inline-flex h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
         <% end %>
-        <%= link_to 'Replace', event_documents_path(@event), class: 'inline-flex h-11 items-center justify-center rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
-      <% else %>
-        <%= link_to 'Add documents', event_documents_path(@event, setup: 1), class: 'inline-flex h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
   </div>
-  <% if @event.template %>
+  <% if @event.docuseal_template && !@event.archived_at %>
     <div class="mt-5 border-t border-neutral-200 pt-5">
       <h2 class="mb-1.5 text-sm font-medium">Registration link</h2>
       <% unless @event.registration_open? %>
@@ -47,7 +52,7 @@
   <% end %>
 </section>
 <section class="mt-10">
-  <h2 class="text-lg font-semibold tracking-tight">Attendees <span class="font-normal text-neutral-500"><%= @attendees.size %></span></h2>
+  <h2 class="text-lg font-semibold tracking-tight">Attendees <span class="font-normal text-neutral-500"><%= @event.attendees.count %></span></h2>
   <% if @attendees.empty? %>
     <div class="mt-3 rounded-xl border border-dashed border-neutral-300 p-8 text-center text-base text-neutral-500">
       <%= svg_icon('users', class: 'mx-auto mb-3 size-8 text-neutral-500') %>
@@ -67,37 +72,37 @@
         </thead>
         <tbody class="block divide-y divide-neutral-200 md:table-row-group">
           <% @attendees.each do |attendee| %>
-            <tr class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 md:table-row md:p-0">
-              <td class="block font-medium md:table-cell md:px-6 md:py-4"><%= attendee.name %></td>
+            <% viewable = attendee.document.archived_at.nil? || attendee.completed? %>
+            <tr class="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 hover:bg-neutral-50 md:table-row md:p-0">
+              <td class="block font-medium md:table-cell md:px-6 md:py-4">
+                <%= viewable ? link_to(attendee.name, document_path(attendee.document), class: 'after:absolute after:inset-0') : attendee.name %>
+              </td>
               <td class="col-start-1 row-start-2 block truncate text-sm text-neutral-500 md:table-cell md:px-6 md:py-4 md:text-base"><%= attendee.email %></td>
               <td class="hidden text-neutral-500 md:table-cell md:px-6 md:py-4"><%= l attendee.created_at.to_date, format: :short %></td>
               <td class="col-start-2 row-start-1 block justify-self-end md:table-cell md:px-6 md:py-4">
-                <% if attendee.signed? %>
-                  <span class="inline-flex items-center rounded-full bg-black px-2.5 py-1 text-xs font-medium text-white">Signed</span>
-                  <span class="ml-1.5 hidden text-sm whitespace-nowrap text-neutral-500 lg:inline"><%= attendee.signed_at.strftime('%b %-d, %-l:%M %p') %></span>
-                <% elsif attendee.opened? %>
-                  <span class="inline-flex items-center rounded-full border border-neutral-950 px-2.5 py-1 text-xs font-medium whitespace-nowrap">Opened</span>
-                <% else %>
-                  <span class="inline-flex items-center rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-neutral-600">Awaiting signature</span>
-                <% end %>
+                <%= render 'shared/status', status: attendee.document.status, completed_at: attendee.completed_at %>
               </td>
               <td class="col-span-2 row-start-3 block md:table-cell md:px-6 md:py-4 md:text-right">
-                <% if attendee.signed? %>
-                  <div class="flex gap-2 md:justify-end">
-                    <%= link_to attendee_path(attendee), class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' do %>
+                <div class="relative z-10 flex gap-2 w-fit md:ml-auto">
+                  <% if viewable %>
+                    <%= link_to document_path(attendee.document), class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' do %>
                       <%= svg_icon('eye', class: 'size-4 shrink-0') %>
                       View
                     <% end %>
-                    <%= render 'shared/download_button', src: attendee_document_path(attendee), class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' %>
-                  </div>
-                <% else %>
-                  <clipboard-copy class="inline-block" data-text="<%= sign_url(attendee.slug) %>">
-                    <button type="button" title="Copy the signing link for this attendee" class="group inline-grid h-10 cursor-pointer items-center justify-items-center rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9">
-                      <span class="col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:invisible"><%= svg_icon('copy', class: 'size-4 shrink-0') %>Copy link</span>
-                      <span class="invisible col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:visible"><%= svg_icon('check', class: 'size-4 shrink-0') %>Copied</span>
-                    </button>
-                  </clipboard-copy>
-                <% end %>
+                  <% else %>
+                    <span class="text-sm whitespace-nowrap text-neutral-500">Document archived</span>
+                  <% end %>
+                  <% if attendee.completed? %>
+                    <%= render 'shared/download_button', src: document_download_path(attendee.document), class: 'inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9' %>
+                  <% elsif !attendee.document.expired? && !attendee.document.archived_at %>
+                    <clipboard-copy class="inline-block" data-text="<%= sign_url(attendee.slug) %>">
+                      <button type="button" title="Copy the signing link for this attendee" class="group inline-grid h-10 cursor-pointer items-center justify-items-center rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-9">
+                        <span class="col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:invisible"><%= svg_icon('copy', class: 'size-4 shrink-0') %>Copy link</span>
+                        <span class="invisible col-start-1 row-start-1 inline-flex items-center gap-2 group-data-copied:visible"><%= svg_icon('check', class: 'size-4 shrink-0') %>Copied</span>
+                      </button>
+                    </clipboard-copy>
+                  <% end %>
+                </div>
               </td>
             </tr>
           <% end %>
@@ -105,4 +110,5 @@
       </table>
     </div>
   <% end %>
+  <%= render 'shared/pagination', pagination: @pagination %>
 </section>

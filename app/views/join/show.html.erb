@@ -10,16 +10,16 @@
     <div class="mt-8 flex flex-col gap-3 rounded-xl border border-neutral-500 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <p class="text-base">
         You registered as <span class="font-medium"><%= @registered.name %></span>.
-        <span class="text-neutral-500"><%= @registered.signed? ? 'Your documents are signed.' : 'Your documents are not signed yet.' %></span>
+        <span class="text-neutral-500"><%= @registered.completed? ? 'Your documents are signed.' : 'Your documents are not signed yet.' %></span>
       </p>
-      <%= link_to @registered.signed? ? 'View confirmation' : 'Continue to signing', sign_path(@registered.slug), class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
+      <%= link_to @registered.completed? ? 'View confirmation' : 'Continue to signing', sign_path(@registered.slug), class: 'inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %>
     </div>
   <% end %>
   <% if @event.registration_open? %>
     <%= form_with model: @attendee, url: join_path(@event.slug), method: :put, class: 'mt-8 space-y-4 rounded-xl border border-neutral-200 p-4 sm:p-6' do |f| %>
       <div>
         <h2 class="text-lg font-semibold tracking-tight"><%= @registered ? 'Register someone else' : 'Register' %></h2>
-        <p class="text-base text-neutral-500"><%= @registered ? 'Each person registers with their own email and signs' : 'You sign' %> <%= @event.template.name %> in the next step.</p>
+        <p class="text-base text-neutral-500"><%= @registered ? 'Each person registers with their own email and signs' : 'You sign' %> <%= @event.docuseal_template.name %> in the next step.</p>
       </div>
       <%= render 'shared/errors', record: @attendee %>
       <div>
@@ -30,7 +30,7 @@
         <%= f.label :email, class: 'mb-1.5 block text-sm font-medium' %>
         <%= f.email_field :email, required: true, autocomplete: 'email', class: 'block h-11 w-full rounded-md border border-neutral-500 px-3.5 text-base placeholder:text-neutral-500 focus:border-black focus:ring-1 focus:ring-black focus:outline-none' %>
       </div>
-      <%= f.button class: 'group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait' do %>
+      <%= f.button class: 'group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60' do %>
         <%= render 'shared/spinner' %>
         <%= @registered ? 'Register and sign' : 'Continue to signing' %>
       <% end %>

@@ -2,11 +2,11 @@
 
 class EventFieldsController < ApplicationController
   def show
-    @event = current_account.events.find(params[:event_id])
+    @event = current_account.events.active.find(params[:event_id])
 
-    return redirect_to event_documents_path(@event, setup: params[:setup]) unless @event.template
+    return redirect_to event_documents_path(@event, setup: params[:setup]) unless @event.docuseal_template
 
-    @builder_token = GenerateBuilderToken.call(current_account, @event.template)
-    @shared_with = @event.template.events.where.not(id: @event.id).order(:starts_on).pluck(:name)
+    @builder_token = DocusealUtils.builder_token(current_account, @event.docuseal_template)
+    @shared_with = @event.docuseal_template.events.active.where.not(id: @event.id).order(:starts_on).pluck(:name)
   end
 end
