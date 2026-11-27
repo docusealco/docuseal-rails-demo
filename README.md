@@ -50,6 +50,7 @@ Pro plan or a sandbox API key.
 | `DOCUSEAL_USER_EMAIL` | Email of the DocuSeal user that owns the API key, sent as `user_email` in the builder token |
 | `DOCUSEAL_HOST` | DocuSeal domain, see below. Default: `docuseal.com` |
 | `DOCUSEAL_WEBHOOK_SECRET` | Value of the `X-Webhook-Secret` header sent with webhooks |
+| `SECRET_KEY_BASE` | Secret that encrypts the session cookie. Required in production; generate one with `bin/rails secret` |
 | `DATABASE_URL` | PostgreSQL connection URL for production. Without it production uses SQLite, stored in `db.sqlite3` in the `WORKDIR` directory (`/data` in the Docker image) |
 
 | Environment | `DOCUSEAL_HOST` | API key |
