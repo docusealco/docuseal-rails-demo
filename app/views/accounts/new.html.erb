@@ -20,7 +20,9 @@
       Create account
     <% end %>
   <% end %>
-  <p class="mt-6 text-base text-neutral-500">
-    Already have one? <%= link_to 'Sign in', new_session_path, class: 'text-neutral-950 underline underline-offset-4' %>
-  </p>
+  <% if Account.exists? %>
+    <p class="mt-6 text-base text-neutral-500">
+      Already have one? <%= link_to 'Sign in', new_session_path, class: 'text-neutral-950 underline underline-offset-4' %>
+    </p>
+  <% end %>
 </div>

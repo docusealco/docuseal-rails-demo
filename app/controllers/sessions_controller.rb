@@ -4,7 +4,11 @@ class SessionsController < ApplicationController
   skip_before_action :authenticate_account!, only: %i[new create]
 
   def new
-    redirect_to root_path if current_account
+    if current_account
+      redirect_to root_path
+    elsif Account.none?
+      redirect_to new_account_path
+    end
   end
 
   def create
