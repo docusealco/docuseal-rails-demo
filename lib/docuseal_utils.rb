@@ -60,6 +60,7 @@ module DocusealUtils
       name: docuseal_template.name,
       folder_name: account.name,
       external_id: docuseal_template.external_id,
+      shared_link: false,
       documents: files.map { |file| { name: file.original_filename, file: Base64.strict_encode64(file.read) } }
     )
 
