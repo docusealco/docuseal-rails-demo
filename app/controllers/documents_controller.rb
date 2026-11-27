@@ -89,6 +89,10 @@ class DocumentsController < ApplicationController
       submitter.permit(:name, :email, :role).to_h.symbolize_keys.compact_blank
     end
 
+    if submitters.any? { |submitter| submitter[:name].blank? }
+      return redirect_back_or_to(documents_path, alert: 'Please enter a name for every signer.')
+    end
+
     message = params.fetch(:message, {}).permit(:subject, :body).to_h.symbolize_keys.compact_blank
     send_email = params[:send_email] == 'true'
 

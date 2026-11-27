@@ -35,8 +35,7 @@ bin/setup --skip-server # installs gems, creates and seeds the database
 bin/dev                 # http://localhost:3000
 ```
 
-The app needs the [webhook](#webhook) to work correctly: without it attendees are never marked as opened or
-signed. On your machine that means running a tunnel.
+The app needs the [webhook](#webhook) to work correctly: without it documents never change their status. On your machine that means running a tunnel.
 
 Seeding creates three demo accounts (password `password`) with two, three and four events. When `DOCUSEAL_API_KEY`
 is set, each account also gets its own sample document (`db/seeds/*.html`) and attendees, some already signed
@@ -59,14 +58,15 @@ Pro plan or a sandbox API key.
 | EU | `docuseal.eu` | https://console.docuseal.eu/api |
 | On-Premises | `docuseal.yourdomain.com` | `https://docuseal.yourdomain.com/settings/api` |
 
-The API URL, the embed script URLs and the `data-host` attribute are derived from `DOCUSEAL_HOST`
-(`lib/docuseal_integration.rb`).
+The API URL and the embed script and form URLs are derived from `DOCUSEAL_HOST` (`lib/docuseal_utils.rb`).
 
 ### Webhook
 
-The webhook is required: it is the only way the app learns that an attendee opened or signed a document.
+The webhook is required: it is the only way the app learns that a signer opened, started, signed or declined a
+document, or that it expired.
 
-In the DocuSeal console add a webhook for the `form.viewed` and `form.completed` events with the URL
+In the DocuSeal console add a webhook for the `form.viewed`, `form.started`, `form.completed`, `form.declined` and
+`submission.expired` events with the URL
 `https://your-app.example.com/docuseal_webhooks` and a secret with the key `X-Webhook-Secret` and the value of
 `DOCUSEAL_WEBHOOK_SECRET`.
 
