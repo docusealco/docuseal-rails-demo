@@ -17,7 +17,8 @@ class JoinController < ApplicationController
 
     docuseal_submission = DocusealUtils.create_submission(
       @event.docuseal_template,
-      [{ name: @attendee.name, email: @attendee.email, values: { 'Full Name' => @attendee.name } }]
+      [{ name: @attendee.name, email: @attendee.email, values: { 'Full Name' => @attendee.name },
+         metadata: { event_id: @event.id } }]
     )
 
     @attendee.update!(docuseal_submitter: docuseal_submission.docuseal_submitters.first)

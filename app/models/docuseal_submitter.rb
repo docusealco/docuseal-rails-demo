@@ -4,7 +4,7 @@ class DocusealSubmitter < ApplicationRecord
   belongs_to :docuseal_submission
   has_one :attendee, dependent: :restrict_with_exception
 
-  attribute :external_id, :string, default: -> { SecureRandom.base58(14) }
+  attribute :external_id, :string, default: -> { SecureRandom.uuid }
 
   def completed?
     completed_at.present?

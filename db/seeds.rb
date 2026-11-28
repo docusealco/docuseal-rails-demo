@@ -44,7 +44,8 @@ def seed_attendee(event, name, signed, document_values)
   values.merge!(document_values, 'Date' => Date.current.to_s, 'Signature' => name) if signed
 
   docuseal_submission = DocusealUtils.create_submission(event.docuseal_template,
-                                                        [{ name:, email:, values:, completed: signed }])
+                                                        [{ name:, email:, values:, completed: signed,
+                                                           metadata: { event_id: event.id } }])
   docuseal_submitter = docuseal_submission.docuseal_submitters.first
 
   if signed

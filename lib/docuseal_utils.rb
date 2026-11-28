@@ -3,7 +3,9 @@
 module DocusealUtils
   API_KEY = ENV.fetch('DOCUSEAL_API_KEY', nil)
   USER_EMAIL = ENV.fetch('DOCUSEAL_USER_EMAIL', nil)
-  WEBHOOK_SECRET = ENV.fetch('DOCUSEAL_WEBHOOK_SECRET', '')
+  WEBHOOK_SECRET = ENV.fetch('DOCUSEAL_WEBHOOK_SECRET', nil).presence
+  WEBHOOK_HMAC_SECRET = ENV.fetch('DOCUSEAL_WEBHOOK_HMAC_SECRET', nil).presence
+  WEBHOOK_SIGNATURE_TOLERANCE = 5.minutes
   IS_CONFIGURED = API_KEY.present? && USER_EMAIL.present?
 
   HOST = ENV.fetch('DOCUSEAL_HOST', 'docuseal.com')
@@ -43,6 +45,18 @@ module DocusealUtils
     payload = { slug: docuseal_template.slug, role:, dry_run: true, exp: TOKEN_TTL.from_now.to_i }
 
     JWT.encode(payload, API_KEY, 'HS256')
+  end
+
+  def valid_webhook_signature?(header, body)
+    timestamp, signature = header.to_s.split('.', 2)
+    timestamp = Integer(timestamp, exception: false)
+
+    return false unless timestamp && signature
+    return false if (Time.current.to_i - timestamp).abs > WEBHOOK_SIGNATURE_TOLERANCE
+
+    expected = OpenSSL::HMAC.hexdigest('SHA256', WEBHOOK_HMAC_SECRET, "#{timestamp}.#{body}")
+
+    ActiveSupport::SecurityUtils.secure_compare(expected, signature)
   end
 
   def signed_document_url(docuseal_submission)

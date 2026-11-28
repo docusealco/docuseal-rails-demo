@@ -12,7 +12,7 @@ class DocusealTemplate < ApplicationRecord
 
   serialize :roles, coder: JSON
 
-  attribute :external_id, :string, default: -> { SecureRandom.base58(14) }
+  attribute :external_id, :string, default: -> { SecureRandom.uuid }
 
   validates :name, presence: true
 end

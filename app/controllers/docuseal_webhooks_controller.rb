@@ -23,12 +23,22 @@ class DocusealWebhooksController < ActionController::API
   private
 
   def expire_submission
-    submission = DocusealSubmission.find_by(docuseal_id: params.dig(:data, :id))
-    submission&.update!(expired_at: params.dig(:data, :expire_at) || Time.current)
+    submitters = Array.wrap(params.dig(:data, :submitters)).grep(ActionController::Parameters)
+    external_ids = submitters.filter_map { |item| item[:external_id].presence }
+
+    submission = DocusealSubmitter.find_by(external_id: external_ids)&.docuseal_submission
+
+    return unless submission && submission.docuseal_id.to_s == params.dig(:data, :id).to_s
+
+    submission.update!(expired_at: params.dig(:data, :expire_at) || Time.current)
   end
 
   def update_submitter(column)
-    submitter = DocusealSubmitter.find_by(docuseal_id: params.dig(:data, :id))
+    external_id = params.dig(:data, :external_id).presence
+
+    return unless external_id
+
+    submitter = DocusealSubmitter.find_by(external_id:, docuseal_id: params.dig(:data, :id))
 
     return unless submitter && submitter[column].nil?
 
@@ -40,8 +50,15 @@ class DocusealWebhooksController < ActionController::API
 
   def verify_secret!
     secret = DocusealUtils::WEBHOOK_SECRET
-    header = request.headers['X-Webhook-Secret'].to_s
+    hmac_secret = DocusealUtils::WEBHOOK_HMAC_SECRET
 
-    head :unauthorized if secret.blank? || !ActiveSupport::SecurityUtils.secure_compare(header, secret)
+    if secret && !ActiveSupport::SecurityUtils.secure_compare(request.headers['X-Webhook-Secret'].to_s, secret)
+      return head :unauthorized
+    end
+
+    return unless hmac_secret
+
+    head :unauthorized unless DocusealUtils.valid_webhook_signature?(request.headers['X-Docuseal-Signature'],
+                                                                     request.raw_post)
   end
 end
