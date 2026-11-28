@@ -39,6 +39,12 @@ module DocusealUtils
     JWT.encode(payload, API_KEY, 'HS256')
   end
 
+  def template_form_token(docuseal_template, role:)
+    payload = { slug: docuseal_template.slug, role:, dry_run: true, exp: TOKEN_TTL.from_now.to_i }
+
+    JWT.encode(payload, API_KEY, 'HS256')
+  end
+
   def signed_document_url(docuseal_submission)
     Docuseal.get_submission_documents(docuseal_submission.docuseal_id, merge: true)['documents'].to_a.dig(0, 'url')
   end
