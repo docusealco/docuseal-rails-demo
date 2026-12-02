@@ -57,13 +57,17 @@ def seed_attendee(event, name, signed, document_values)
   event.account.documents.create!(docuseal_template: event.docuseal_template, docuseal_submission:, attendee:)
 end
 
-puts 'DOCUSEAL_API_KEY is not set: demo accounts are created without documents and attendees' if Docuseal.key.blank?
+seed_data = ENV['SEED_DATA'] == 'true'
+
+if seed_data && Docuseal.key.blank?
+  puts 'DOCUSEAL_API_KEY is not set: demo accounts are created without documents and attendees'
+end
 
 Account::DEMO_ACCOUNTS.each do |attrs|
   account = Account.create_with(name: attrs[:name], password: Account::DEMO_PASSWORD)
                    .find_or_create_by!(email: attrs[:email])
 
-  next if account.events.any?
+  next if !seed_data || account.events.any?
 
   seed = SEEDS.fetch(account.email)
   document_name, file, document_values = seed[:document]

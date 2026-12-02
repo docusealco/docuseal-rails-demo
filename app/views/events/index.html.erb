@@ -77,6 +77,12 @@
     The same workflow is not limited to events. It can be built into software for any industry where customers need their own documents signed:
     finance and lending, insurance, healthcare, real estate, property management, HR and recruiting, legal, education, construction, logistics, automotive, travel and hospitality, and fitness and wellness.
   </p>
+  <% if live_demo? %>
+    <p class="mt-3">
+      The source code of this demo is available on GitHub in
+      <%= to_sentence(ApplicationController::DEMO_REPOS.map { |(label, repo)| link_to(label, demo_repo_url(repo), target: '_blank', rel: 'noopener', class: 'text-neutral-950 underline underline-offset-4') }) %>.
+    </p>
+  <% end %>
   <p class="mt-4 text-sm text-neutral-500">
     <%= link_to 'Read the docs', 'https://www.docuseal.com/docs', target: '_blank', rel: 'noopener', class: 'text-neutral-950 underline underline-offset-4' %> to see how the API and the embedded builder and signing form fit into your product.
   </p>

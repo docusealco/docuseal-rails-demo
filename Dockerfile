@@ -21,7 +21,7 @@ COPY --chown=app:app ./lib ./lib
 COPY --chown=app:app ./public ./public
 COPY --chown=app:app LICENSE README.md Rakefile config.ru ./
 
-RUN mkdir -p log tmp && \
+RUN mkdir -p log tmp/cache tmp/pids tmp/sockets && \
     SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && \
     bundle exec bootsnap precompile -j 1 --gemfile app/ lib/ && \
     chown -R app:app log tmp public/assets

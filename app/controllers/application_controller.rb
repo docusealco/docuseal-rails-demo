@@ -3,6 +3,10 @@
 class ApplicationController < ActionController::Base
   PER_PAGE = 10
 
+  DEMO_REPOS = [['Node.js', 'docuseal-nodejs-demo'], ['Next.js', 'docuseal-nextjs-demo'], ['Rails', 'docuseal-rails-demo'],
+                ['Python', 'docuseal-django-demo'], ['PHP', 'docuseal-laravel-demo'], ['Java', 'docuseal-java-demo'],
+                ['.NET', 'docuseal-dotnet-demo'], ['Go', 'docuseal-go-demo']].freeze
+
   before_action :authenticate_account!
 
   helper_method :current_account
@@ -10,6 +14,14 @@ class ApplicationController < ActionController::Base
   helper do
     def svg_icon(icon_name, class: '')
       render(partial: "icons/#{icon_name}", locals: { class: })
+    end
+
+    def live_demo?
+      ENV['LIVE'] == 'true'
+    end
+
+    def demo_repo_url(repo)
+      "https://github.com/docusealco/#{repo}"
     end
   end
 

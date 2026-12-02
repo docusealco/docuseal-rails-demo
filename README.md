@@ -41,10 +41,7 @@ bin/dev                 # http://localhost:3000
 
 The app needs the [webhook](#webhook) to work correctly: without it documents never change their status. On your machine that means running a tunnel.
 
-Seeding creates three demo accounts (password `password`) with two, three and four events. When `DOCUSEAL_API_KEY`
-is set, each account also gets its own sample document (`db/seeds/*.html`) and attendees, some already signed
-through the API and some awaiting signature. The sample documents use `POST /templates/html`, which requires a
-Pro plan or a sandbox API key.
+Seeding creates three demo accounts (password `password`).
 
 ## Configuration
 

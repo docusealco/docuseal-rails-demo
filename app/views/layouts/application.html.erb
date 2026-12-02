@@ -42,7 +42,20 @@
                     <span class="truncate font-medium"><%= account[:name] %></span>
                   <% end %>
                 <% end %>
-                <div class="<%= 'mt-1.5 border-t border-neutral-200 pt-1.5' if other_accounts.any? %>">
+                <% if live_demo? %>
+                  <div class="<%= 'mt-1.5 border-t border-neutral-200 pt-1.5' if other_accounts.any? %>">
+                    <p class="flex items-center gap-1.5 px-2.5 pt-1.5 pb-1 text-xs font-medium text-neutral-500">
+                      <%= svg_icon('brand_github', class: 'size-3.5 shrink-0') %>
+                      App Source Code
+                    </p>
+                    <div class="grid grid-cols-2">
+                      <% ApplicationController::DEMO_REPOS.each do |(label, repo)| %>
+                        <%= link_to label, demo_repo_url(repo), target: '_blank', rel: 'noopener', class: 'rounded-md px-2.5 py-1.5 font-medium hover:bg-neutral-100' %>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+                <div class="<%= 'mt-1.5 border-t border-neutral-200 pt-1.5' if other_accounts.any? || live_demo? %>">
                   <%= button_to session_path, method: :delete, class: 'flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left font-medium hover:bg-neutral-100 disabled:cursor-wait disabled:opacity-60' do %>
                     <%= svg_icon('logout', class: 'size-4 shrink-0') %>
                     Sign out
